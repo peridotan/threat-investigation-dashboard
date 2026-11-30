@@ -1,0 +1,20 @@
+name: Suite four-site navigation QA
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['index.html','style.css','tests/suite_nav_check.py','.github/workflows/suite-nav-qa.yml']
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python tests/suite_nav_check.py

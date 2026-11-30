@@ -1040,3 +1040,8 @@ body{font-size:14px}
     justify-self:start;
   }
 }
+
+/* Compact four-site navigation. */
+.suite-topbar-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+.suite-topbar-links strong,.suite-topbar-links small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){.suite-topbar-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
