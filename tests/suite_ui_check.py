@@ -107,7 +107,7 @@ with sync_playwright() as p:
         assert res.ok,(name,res.status)
         catalogs[name]=res.json()
         assert catalogs[name]["vulnerabilities"]
-        q.route("**/vulnerability-intelligence-dashboard/data/"+name+".json",lambda route,n=name:route.fulfill(json=catalogs[n]))
+        q.route("**/vulnerability-intelligence-dashboard/data/"+name+".json",lambda route:route.fulfill(json=catalogs[route.request.url.rsplit("/",1)[-1].removesuffix(".json")]))
     first=catalogs["exploited"]["vulnerabilities"][0]
     vendor=first["vendorProject"]; product=first["product"]
     tid={"schema_version":"1.0","platforms":["Windows"],"products":[{"vendor":vendor,"product":""}],"technologies":["PowerShell"]}
