@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threat Investigation v1.0.4</title>
+  <title>Threat Investigation v1.0.5</title>
   <meta name="description" content="MITRE ATT&CK Evidenceを基にThreat Actor / Software / Technique / Platformを調査し、関係性と根拠を確認する静的Threat Investigationツール。">
   <link rel="stylesheet" href="./style.css?v=1.0.4">
   <link rel="stylesheet" href="./font-size.css?v=1.0.4">
@@ -80,7 +80,7 @@
           <h2>Investigation Setup</h2>
           <p class="muted">①検索して調査対象を確定し、②Investigation Contextを決めてから調査を開始します。種類が分からなくてもAll検索から始められます。</p>
         </div>
-        <span class="investigation-model-badge">v1.0.4 · Suite UI</span>
+        <span class="investigation-model-badge">v1.0.5 · Suite UI</span>
       </div>
       <div id="external-launch-context" class="external-launch-context" hidden aria-live="polite"></div>
       <div class="investigation-steps investigation-setup-grid" aria-label="Investigation setup">
@@ -264,8 +264,8 @@
       <div class="dataset-overview-body">
         <section class="kpi-grid four" aria-label="Summary metrics">
               <button class="kpi-card actor" data-view="actors"><span>Threat Actors</span><b id="kpi-actors">—</b><small>ATT&CK Groups</small></button>
-              <button class="kpi-card technique" data-view="techniques"><span>Unique Techniques</span><b id="kpi-techniques">—</b><small>Actorから参照される一意のTechnique</small></button>
-              <button class="kpi-card software" data-view="software"><span>Unique Software</span><b id="kpi-software">—</b><small>Actorから参照される一意のMalware / Tool</small></button>
+              <button class="kpi-card technique" data-view="techniques"><span>ATT&amp;CK Techniques</span><b id="kpi-techniques">—</b><small>全収録 · Actor参照 <span id="kpi-actor-linked-techniques">—</span></small></button>
+              <button class="kpi-card software" data-view="software"><span>Actor-linked Software</span><b id="kpi-software">—</b><small>Actorから参照される一意のMalware / Tool</small></button>
               <button class="kpi-card campaign" data-view="campaigns"><span>Campaigns</span><b id="kpi-campaigns">—</b><small>ATT&CK Campaigns</small></button>
             </section>
 
@@ -316,7 +316,7 @@
   </main>
 
   <footer>
-    <span>© 2026 peridotan · v1.0.4</span>
+    <span>© 2026 peridotan · v1.0.5</span>
     <span><a href="./legal.html">Legal / Data Notice</a> · <a href="./LICENSE">MIT License</a></span>
   </footer>
 

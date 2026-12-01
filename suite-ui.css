@@ -481,3 +481,6 @@ body.suite-ui.dark {
 .suite-ui .help-hub{scroll-margin-top:10px}
 @media(min-width:1051px){.suite-ui .site-header{flex-direction:row;flex-wrap:nowrap}.suite-ui .hero-copy{flex:1 1 auto}.suite-ui .header-actions{flex:0 0 auto}.suite-ui .suite-topbar-inner{gap:8px}.suite-ui .suite-topbar-tools{gap:4px}.suite-ui .suite-topbar-tools a,.suite-ui .suite-topbar-tools button{padding-inline:6px}}
 @media(max-width:1050px){.suite-ui .source-links{justify-content:flex-start}}
+
+/* Keep placeholder examples readable in dark mode. */
+.suite-ui.dark input::placeholder,.suite-ui.dark textarea::placeholder{color:var(--suite-muted);opacity:1}
