@@ -408,3 +408,6 @@
 
 ## v1.0.5 — Suite metric definitions and contrast
 - ATT&CK Techniques now shows the full loaded catalog count, matching SIP; Actor-referenced unique Techniques retained as a separately labeled supplementary count. Clarify Actor-linked Software scope. Recognize SIP as the navigation source. Improve dark search placeholder contrast.
+
+## v1.0.6 — shared Environment Profile editor preparation
+- Vendor canonical v2 store; existing v2 profiles are editable, legacy TID profile retained until explicit migration. Migration activation is disabled pending VID reader deployment and dataset parity QA. Direct settings anchor, local backup export, cross-tab refresh and visible corrupt-state errors. No profile transmission or scoring changes.

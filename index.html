@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threat Investigation v1.0.5</title>
+  <title>Threat Investigation v1.0.6</title>
   <meta name="description" content="MITRE ATT&CK Evidenceを基にThreat Actor / Software / Technique / Platformを調査し、関係性と根拠を確認する静的Threat Investigationツール。">
   <link rel="stylesheet" href="./style.css?v=1.0.4">
   <link rel="stylesheet" href="./font-size.css?v=1.0.4">
@@ -80,7 +80,7 @@
           <h2>Investigation Setup</h2>
           <p class="muted">①検索して調査対象を確定し、②Investigation Contextを決めてから調査を開始します。種類が分からなくてもAll検索から始められます。</p>
         </div>
-        <span class="investigation-model-badge">v1.0.5 · Suite UI</span>
+        <span class="investigation-model-badge">v1.0.6 · Suite UI</span>
       </div>
       <div id="external-launch-context" class="external-launch-context" hidden aria-live="polite"></div>
       <div class="investigation-steps investigation-setup-grid" aria-label="Investigation setup">
@@ -215,14 +215,29 @@
           </span>
         </summary>
         <div class="environment-settings-content">
-          <p class="environment-settings-note">Environment Overlayを使う場合の設定データです。Vulnerability Intelligenceと同じProfileを共有します。Threat Investigation自体はEnvironment Profileなしでも利用できます。</p>
+          <p class="environment-settings-note">Environment Overlayを使う場合の設定データです。共通化の移行完了後にVulnerability Intelligenceと同じProfileを利用します。Threat Investigation自体はEnvironment Profileなしでも利用できます。</p>
           <details class="environment-profile-manager" id="environment-profile-manager">
             <summary><strong>Environment Profileを管理</strong><span>登録内容の確認・追加・削除・Vulnerability Intelligenceとの共有設定</span></summary>
             <div class="environment-profile-manager-body">
-              <div class="environment-bridge"><div><strong>Shared across dashboards</strong><span>ProductはVulnerability IntelligenceでExploited / Emerging CVEとの照合に使います。</span></div><a href="../vulnerability-intelligence-dashboard/?scope=my">My Environmentの脆弱性を開く →</a></div>
+              <div class="environment-bridge"><div><strong>Shared across dashboards</strong><span>移行済みのProductはVulnerability IntelligenceでExploited / Emerging CVEとの照合に使います。</span></div><a href="../vulnerability-intelligence-dashboard/?scope=my">My Environmentの脆弱性を開く →</a></div>
               <details class="environment-editor" id="environment-editor">
                 <summary>登録内容を編集 <span>Platform / Product / Technologyを登録</span></summary>
                 <div class="environment-editor-body">
+                  <section id="shared-env-panel" class="shared-env-panel">
+                    <strong>Shared Environment Profile</strong>
+                    <p id="shared-env-state" role="status">設定を読み込んでいます。</p>
+                    <button type="button" id="shared-env-start" hidden>移行内容を確認</button>
+                    <button type="button" id="shared-env-export">ローカルバックアップを保存</button>
+                    <p id="shared-env-message" role="status"></p>
+                    <div id="shared-env-preview" hidden>
+                      <div class="shared-env-columns"><div><b>TID</b><pre id="shared-env-preview-tid"></pre></div><div><b>VID</b><pre id="shared-env-preview-vid"></pre></div></div>
+                      <p id="shared-env-differences"></p>
+                      <label>移行方法<select id="shared-env-choice"><option value="">選択してください</option><option value="union">両方を統合</option><option value="tid">TIDの製品を採用</option><option value="vid">VIDの製品を採用</option></select></label>
+                      <p>移行後の製品一覧</p><pre id="shared-env-selected"></pre>
+                      <button type="button" id="shared-env-confirm" disabled>確認して移行</button>
+                      <button type="button" id="shared-env-cancel">キャンセル</button>
+                    </div>
+                  </section>
                   <section class="environment-fieldset">
                     <div class="environment-field-heading"><div><strong>Platforms</strong><small>ATT&amp;CKに収録されたPlatformから選択。複数選択できます。</small></div></div>
                     <div id="environment-platforms" class="environment-options"></div>
@@ -316,7 +331,7 @@
   </main>
 
   <footer>
-    <span>© 2026 peridotan · v1.0.5</span>
+    <span>© 2026 peridotan · v1.0.6</span>
     <span><a href="./legal.html">Legal / Data Notice</a> · <a href="./LICENSE">MIT License</a></span>
   </footer>
 
@@ -325,6 +340,7 @@
 
   <script>document.getElementById("open-usage-manual").addEventListener("click",()=>{document.getElementById("usage-manual").open=true});</script>
   <script src="./environment.js"></script>
-  <script src="./app.js?v=1.0.4"></script>
+  <script src="./shared-environment-v2.js"></script>
+  <script src="./app.js?v=1.0.6"></script>
 </body>
 </html>
