@@ -491,6 +491,7 @@ body.suite-ui.dark {
 
 /* Reduce accumulated inset from the three nested settings disclosures on phones. */
 @media(max-width:760px){
+  .suite-ui .panel.environment-settings-panel{padding:4px}
   .suite-ui .environment-settings-content{padding:0 6px 8px}
   .suite-ui .environment-profile-manager-body{padding:0 5px 7px}
   .suite-ui .environment-editor-body{padding:0 5px 7px;min-width:0}
