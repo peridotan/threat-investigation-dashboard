@@ -405,3 +405,6 @@
 - Added ATT&CK-native vs Dashboard-curated Lens labels to avoid implying MITRE-defined classifications.
 - Added compatibility read for legacy `peridotan-investigation-scopes-v1` and new `peridotan-environment-views-v1` storage.
 - Kept Vulnerability Intelligence as a hand-off/context destination rather than inferring Actor ↔ CVE relationships.
+
+## v1.0.5 — Suite metric definitions and contrast
+- ATT&CK Techniques now shows the full loaded catalog count, matching SIP; Actor-referenced unique Techniques retained as a separately labeled supplementary count. Clarify Actor-linked Software scope. Recognize SIP as the navigation source. Improve dark search placeholder contrast.

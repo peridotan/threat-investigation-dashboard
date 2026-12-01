@@ -270,7 +270,8 @@ function renderKpis() {
   $('kpi-actors').textContent = (d.actors||[]).length.toLocaleString();
   const linkedTech = new Set((d.actors||[]).flatMap(a => a.techniques||[]));
   const linkedSoft = new Set((d.actors||[]).flatMap(a => a.software||[]));
-  $('kpi-techniques').textContent = linkedTech.size.toLocaleString();
+  $('kpi-techniques').textContent = (d.techniques||[]).length.toLocaleString();
+  $('kpi-actor-linked-techniques').textContent = linkedTech.size.toLocaleString();
   $('kpi-software').textContent = linkedSoft.size.toLocaleString();
   $('kpi-campaigns').textContent = (d.campaigns||[]).length.toLocaleString();
 }
@@ -762,6 +763,7 @@ function vulnerabilityDashboardUrl(actor=null, targetScope='my') {
 
 function deepLinkSourceLabel(value='') {
   const key=normalize(value).replace(/\s+/g,'-');
+  if(key==='security-intelligence-portal')return 'Security Intelligence Portal';
   if(key==='security-intelligence-library'||key==='security-library')return 'Security Intelligence Library';
   if(key==='vulnerability-intelligence'||key==='vulnerability-intelligence-dashboard')return 'Vulnerability Intelligence';
   return value || 'External context';

@@ -23,6 +23,11 @@ with sync_playwright() as p:
             assert page.locator("button[data-font-size][aria-pressed=true]").count()==1
             assert page.locator(".suite-topbar-links a").count()==4
             expect(page.locator(".suite-topbar-links [aria-current=page]")).to_have_attribute("data-suite-key","investigate")
+            if theme=="dark":
+                assert page.locator("#investigation-query").evaluate("e=>getComputedStyle(e,'::placeholder').color")== "rgb(180, 195, 212)"
+            data=page.request.get(url+"data/dashboard.json").json()
+            assert int(page.locator("#kpi-techniques").inner_text().replace(",",""))==len(data["techniques"])
+            assert int(page.locator("#kpi-actor-linked-techniques").inner_text().replace(",",""))==len({t for a in data["actors"] for t in a.get("techniques",[])})
             for w,h in [(1920,1080),(1366,768),(1280,720),(390,844),(360,780),(320,640)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2"),(theme,size,w,"horizontal overflow")
@@ -41,6 +46,7 @@ with sync_playwright() as p:
             # Test actual investigation with context entry; selecting an entity must not auto-run.
             page.goto(url+"?from=security-intelligence-portal&entity=actor:G0032",wait_until="networkidle")
             expect(page.locator("#load-status")).to_contain_text("MITRE ATT&CK Enterprise data loaded",timeout=60000)
+            expect(page.locator("#external-launch-context")).to_contain_text("Security Intelligence Portal")
             expect(page.locator("#investigation-query")).to_have_value("G0032")
             expect(page.locator("#investigation-result-status")).to_have_text("WAITING")
             expect(page.locator("#investigation-start")).to_be_enabled()
