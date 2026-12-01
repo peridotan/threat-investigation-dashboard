@@ -69,8 +69,7 @@ with sync_playwright() as p:
     assert page.locator("html").get_attribute("data-font-size")=="xlarge"
     assert page.locator("body").evaluate("e=>e.classList.contains('dark')")
     print("PASS presentation preferences persist",flush=True)
-    # Existing v2 synthetic profile is editable, but production migration
-    # activation remains disabled until VID is deployed and end-to-end tested.
+    # Existing v2 synthetic profile is editable; migration still requires explicit confirmation.
     ctx=browser.new_context(viewport={"width":1366,"height":768})
     p1=ctx.new_page();p2=ctx.new_page()
     p1.goto(url+"#my-environment",wait_until="networkidle")
@@ -130,7 +129,7 @@ with sync_playwright() as p:
         loc=q.locator(f'.shared-env-impact-row[data-source="{name}"]')
         expect(loc).to_have_attribute("data-before",str(len(before)))
         expect(loc).to_have_attribute("data-after",str(len(after)))
-    expect(q.locator("#shared-env-confirm")).to_be_disabled()
+    expect(q.locator("#shared-env-confirm")).to_be_enabled()
     assert q.evaluate("localStorage.getItem('peridotan-security-environment-v2')") is None
     q.locator("#shared-env-choice").select_option("vid")
     for name in catalogs:
@@ -139,8 +138,29 @@ with sync_playwright() as p:
     q.locator("#shared-env-cancel").click()
     expect(q.locator("#shared-env-preview")).to_be_hidden()
     assert q.evaluate("localStorage.getItem('peridotan-security-environment-v2')") is None
+    q.locator("#shared-env-start").click()
+    q.locator("#shared-env-choice").select_option("vid")
+    expect(q.locator("#shared-env-confirm")).to_be_enabled(timeout=60000)
+    legacy=q.evaluate("Object.fromEntries(['peridotan-security-environment-v1','vulnerability-intelligence-watchlist-v0.9'].map(k=>[k,localStorage.getItem(k)]))")
+    q.once("dialog",lambda d:d.dismiss())
+    q.locator("#shared-env-confirm").click()
+    assert q.evaluate("localStorage.getItem('peridotan-security-environment-v2')") is None
+    q.once("dialog",lambda d:d.accept())
+    q.locator("#shared-env-confirm").click()
+    expect(q.locator("#shared-env-state")).to_have_attribute("data-mode","shared")
+    actual=q.evaluate("JSON.parse(localStorage.getItem('peridotan-security-environment-v2'))")
+    assert actual["revision"]==1 and actual["products"]==old
+    assert actual["platforms"]==tid["platforms"] and actual["technologies"]==tid["technologies"]
+    assert q.evaluate("Object.fromEntries(['peridotan-security-environment-v1','vulnerability-intelligence-watchlist-v0.9'].map(k=>[k,localStorage.getItem(k)]))")==legacy
+    q.once("dialog",lambda d:d.accept())
+    q.locator("#environment-clear").click()
+    expect(q.locator("#env-product-count")).to_have_text("0")
+    q.reload(wait_until="networkidle")
+    expect(q.locator("#shared-env-state")).to_have_attribute("data-mode","shared")
+    expect(q.locator("#env-product-count")).to_have_text("0")
+    assert q.evaluate("JSON.parse(localStorage.getItem('peridotan-security-environment-v2')).revision")==2
     ctx.close()
-    print("PASS real VID catalog migration impact and non-mutating preview",flush=True)
-    print("PASS gated migration, shared editor, cross-tab updates and corrupt profile protection",flush=True)
+    print("PASS real VID catalog migration impact, cancellation, confirmation, backup and empty reload",flush=True)
+    print("PASS explicit migration, shared editor, cross-tab updates and corrupt profile protection",flush=True)
     browser.close()
 print("PASS 36 viewport/font/theme configurations and 6 actor investigations")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threat Investigation v1.0.7</title>
+  <title>Threat Investigation v1.0.8</title>
   <meta name="description" content="MITRE ATT&CK Evidenceを基にThreat Actor / Software / Technique / Platformを調査し、関係性と根拠を確認する静的Threat Investigationツール。">
   <link rel="stylesheet" href="./style.css?v=1.0.4">
   <link rel="stylesheet" href="./font-size.css?v=1.0.4">
@@ -80,7 +80,7 @@
           <h2>Investigation Setup</h2>
           <p class="muted">①検索して調査対象を確定し、②Investigation Contextを決めてから調査を開始します。種類が分からなくてもAll検索から始められます。</p>
         </div>
-        <span class="investigation-model-badge">v1.0.7 · Suite UI</span>
+        <span class="investigation-model-badge">v1.0.8 · Suite UI</span>
       </div>
       <div id="external-launch-context" class="external-launch-context" hidden aria-live="polite"></div>
       <div class="investigation-steps investigation-setup-grid" aria-label="Investigation setup">
@@ -238,7 +238,7 @@
                       <div id="shared-env-impact" role="status" aria-live="polite"></div>
                       <p>KEVとEmergingは合算しません。未取得・未マッピングのCVEは比較対象外です。0件は安全性を示しません。比較は取得時点の公開データに基づきます。</p>
                       <button type="button" id="shared-env-retry">公開データを再取得</button>
-                      <p>現在は移行前確認のみ利用できます。移行の有効化は別途実施します。</p>
+                      <p>確認して移行するまでは、旧Profile・Watchlistを変更しません。移行後の製品編集はこの画面で行います。</p>
                       <button type="button" id="shared-env-confirm" disabled>確認して移行</button>
                       <button type="button" id="shared-env-cancel">キャンセル</button>
                     </div>
@@ -248,7 +248,7 @@
                     <div id="environment-platforms" class="environment-options"></div>
                   </section>
                   <section class="environment-fieldset">
-                    <div class="environment-field-heading"><div><strong>Vendor / Product</strong><small>現在のKEV / Emergingデータに存在しない製品も自由に登録できます。既知のVendor / Productは表記を正規化し、候補にないものも登録できます。Productは空欄でも構いません。</small></div></div>
+                    <div class="environment-field-heading"><div><strong>Vendor / Product</strong><small>現在のKEV / Emergingデータに存在しない製品も自由に登録できます。移行後はVIDの完全一致照合を維持するため入力表記を保持します。候補にないものも登録できます。Productは空欄でも構いません。</small></div></div>
                     <div class="environment-add-row product-row">
                       <label>Vendor<input id="environment-vendor-input" type="text" list="environment-vendor-suggestions" autocomplete="off" placeholder="例: VMware"><datalist id="environment-vendor-suggestions"></datalist></label>
                       <label>Product (optional)<input id="environment-product-input" type="text" list="environment-product-suggestions" autocomplete="off" placeholder="例: ESXi"><datalist id="environment-product-suggestions"></datalist></label>
@@ -336,7 +336,7 @@
   </main>
 
   <footer>
-    <span>© 2026 peridotan · v1.0.7</span>
+    <span>© 2026 peridotan · v1.0.8</span>
     <span><a href="./legal.html">Legal / Data Notice</a> · <a href="./LICENSE">MIT License</a></span>
   </footer>
 

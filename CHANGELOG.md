@@ -414,3 +414,6 @@
 
 ## v1.0.7 — read-only migration impact preview
 - Display per-source matching CVE counts and exact added/removed IDs using the published VID catalogs. Uses static URLs only, never sends environment values; no migration activation. Real public dataset browser QA compares exact matching independently. Preview is not proof of exposure or safety.
+
+## v1.0.8 — explicit shared Profile activation
+- Enable migration only after user confirmation and successful impact comparison. Preserve exact product names after activation. Browser acceptance uses candidate TID and real published VID on the same origin, with disposable synthetic storage; no real user data changes. Recheck matching counts, read-only projection, add/remove/clear, legacy keys and network boundary.
