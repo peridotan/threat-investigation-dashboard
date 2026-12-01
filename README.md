@@ -202,3 +202,7 @@ Third-party data is subject to the source provider's terms. See `THIRD_PARTY_NOT
 - GitHubの **Settings > Pages** で公開先が `https://peridotan.github.io/threat-investigation-dashboard/` となっていることを確認する。
 
 `dashboard.json` はActionsがATT&CK dataを更新・検証してからPagesへ公開します。画面・ドキュメントのみの変更では、データファイルの再生成は不要です。
+
+## v1.0.4 — Suite UI v1.0
+- Compact shared chrome, 1500px content width, neutral background, smaller heading and earlier investigation setup. Existing evidence, data processing and environment logic unchanged.
+- Shared local font/theme preferences (no upload); canonical CSS embedded in suite-ui.css, from SIL commit 008bb7b08ef19e9ee97b6e33088dbf14fd3f0d66. Dark palette adapts legacy CSS by color role, preserving semantic hues. PR CI tests responsive UI and explicit investigation.

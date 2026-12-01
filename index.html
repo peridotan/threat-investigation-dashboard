@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threat Investigation v1.0.3</title>
+  <title>Threat Investigation v1.0.4</title>
   <meta name="description" content="MITRE ATT&CK Evidenceを基にThreat Actor / Software / Technique / Platformを調査し、関係性と根拠を確認する静的Threat Investigationツール。">
-  <link rel="stylesheet" href="./style.css?v=1.0.3">
-  <link rel="stylesheet" href="./font-size.css?v=1.0.3">
+  <link rel="stylesheet" href="./style.css?v=1.0.4">
+  <link rel="stylesheet" href="./font-size.css?v=1.0.4">
   <link rel="stylesheet" href="./suite-utilities.css">
-  <script src="./font-size.js?v=1.0.3" defer></script>
-  <script src="./suite-utilities.js" defer></script>
+  <script src="./font-size.js?v=1.0.4" defer></script>
+  <script src="./suite-utilities.js?v=1.0.4" defer></script>
+  <link rel="stylesheet" href="./suite-ui.css?v=1.0.4">
+  <script src="./suite-theme.js?v=1.0.4" defer></script>
 </head>
-<body>
+<body class="suite-ui">
   <div class="suite-topbar" role="navigation" aria-label="Security Intelligence Suite">
     <div class="suite-topbar-inner">
       <span class="suite-topbar-brand">SECURITY INTELLIGENCE SUITE</span>
@@ -21,15 +23,15 @@
         <a data-suite-key="investigate" aria-label="Threat Investigation" class="active" aria-current="page" href="./"><strong>TID · Investigation</strong><small>Investigate / Relate</small></a>
         <a data-suite-key="vulnerability" aria-label="Vulnerability Intelligence" href="../vulnerability-intelligence-dashboard/"><strong>VID · Vulnerability</strong><small>Prioritize</small></a>
       </nav>
-      <div class="font-size-control" data-font-size-control>
-        <span class="font-size-control-label"><b aria-hidden="true">Aa</b><span>文字サイズ</span></span>
+      <div class="suite-topbar-tools suite-topbar-utilities"><a class="suite-repository-link" href="https://github.com/peridotan/threat-investigation-dashboard" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a><div class="font-size-control suite-size-control" data-font-size-control>
+        <span class="font-size-control-label"><b aria-hidden="true">Aa</b></span>
         <div class="font-size-buttons" role="group" aria-label="文字サイズ">
           <button type="button" data-font-size="standard" aria-pressed="true" title="標準 (100%)">標準</button>
           <button type="button" data-font-size="large" aria-pressed="false" title="大 (115%)">大</button>
           <button type="button" data-font-size="xlarge" aria-pressed="false" title="特大 (130%)">特大</button>
         </div>
         <span id="font-size-status" class="visually-hidden" aria-live="polite"></span>
-      </div>
+      </div><button id="theme" type="button" aria-pressed="false">ダーク</button></div>
     </div>
   </div>
   <script>
@@ -46,12 +48,13 @@
     <div class="hero-copy">
       <p class="eyebrow">SECURITY INTELLIGENCE · INVESTIGATE</p>
       <h1>Threat Investigation</h1>
-      <p class="subtitle">Threat Actor / Software / Technique / Platformを起点に、ATT&amp;CK Evidenceと関係性を確認します。必要な場合だけInvestigation LensとEnvironment Overlayを重ね、次の調査や脆弱性対応へつなげます。</p>
+      <p class="subtitle">Threat Actor / Software / Technique / PlatformからATT&amp;CK Evidenceを調査。必要に応じてLensやEnvironment Overlayを追加できます。</p>
     </div>
     <aside class="header-actions" aria-label="Dashboard references">
       <div class="header-reference-block">
-        <span class="header-reference-label">REFERENCES</span>
-        <nav class="source-links" aria-label="Sources">
+        <span class="header-reference-label">REFERENCES / HELP</span>
+        <nav class="source-links" aria-label="Sources and help">
+          <a href="#usage-manual" id="open-usage-manual">使い方 ↓</a>
           <a href="https://attack.mitre.org/groups/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK® Groups ↗</a>
           <a href="https://github.com/mitre-attack/attack-stix-data" target="_blank" rel="noopener noreferrer">STIX Data ↗</a>
         </nav>
@@ -67,32 +70,7 @@
 
     <section id="data-warning" class="data-warning" hidden role="alert"></section>
 
-    <details class="usage-manual help-hub" id="usage-manual">
-      <summary>
-        <div class="help-summary-copy"><span>使い方・表示の読み方</span><small>Search → Context → Result → 必要なら Further Investigation</small></div>
-        <em class="help-first-time">初めての方へ</em>
-      </summary>
-      <div class="usage-manual-body">
-        <div class="usage-flow usage-flow-v067" aria-label="Threat Investigation usage guide">
-          <article><span class="usage-stage">SEARCH</span><div><strong>STEP 1 · 調査対象を検索・確定</strong><p>名前 / Alias / ATT&amp;CK IDを検索します。種類が分からない場合はAllのままで始め、複数候補なら1件を選びます。</p></div></article>
-          <article><span class="usage-stage">CONTEXT</span><div><strong>STEP 2 · 必要なら調査観点を変更</strong><p>標準はGeneralです。Identity / VirtualizationなどのLensやMy EnvironmentのOverlayは、必要な場合だけ追加します。</p></div></article>
-          <article><span class="usage-stage result-stage">RESULT</span><div><strong>STEP 3 · Findingを起点に読む</strong><p>まずFindingを確認し、必要に応じてContext / Evidence / Further Investigationへ進みます。</p></div></article>
-          <article><span class="usage-stage optional-stage">FURTHER</span><div><strong>Optional · 必要な情報だけ深掘り</strong><p>現在の調査対象を保ったままTechnique / Software / Profileなどを確認します。独立したSTEP 4ではありません。</p></div></article>
-        </div>
-        <div class="help-reading-block">
-          <div class="help-reading-heading"><strong>表示の読み方</strong><span>数値や関係の意味を確認</span></div>
-          <div class="guide-grid compact-guide-grid">
-            <div><strong>Threat Actor</strong><span>UI上の呼称。データ上はMITRE ATT&amp;CK Group（STIX: intrusion-set）を使用します。</span></div>
-            <div><strong>Technique / Software / Campaign</strong><span>ATT&amp;CKに記録された直接relationshipを中心に表示します。</span></div>
-            <div><strong>Investigation Lens</strong><span>調査観点です。Curated LensはMITREの正式分類ではありません。</span></div>
-            <div><strong>Environment Overlay</strong><span>任意の自環境Contextです。Normalized overlapはATT&amp;CK relationshipではありません。</span></div>
-            <div><strong>Entity Resolution</strong><span>完全一致は自動確定。前方一致・部分一致は候補として表示し、曖昧なまま分析を開始しません。</span></div>
-            <div><strong>Relation counts</strong><span>件数は脅威度・現在の活動量・攻撃頻度を意味しません。</span></div>
-          </div>
-        </div>
-        <p class="usage-caveat"><b>Evidence boundary:</b> ATT&amp;CKの直接relationship、Dashboard独自のLens、Environment Overlayによる閲覧補助を区別して表示します。共通TechniqueだけからActor↔CVEやActor↔Productを推定しません。</p>
-      </div>
-    </details>
+
 
 
     <section class="panel investigation-workflow" id="investigation-workflow">
@@ -102,7 +80,7 @@
           <h2>Investigation Setup</h2>
           <p class="muted">①検索して調査対象を確定し、②Investigation Contextを決めてから調査を開始します。種類が分からなくてもAll検索から始められます。</p>
         </div>
-        <span class="investigation-model-badge">v1.0.3 · Font Size Control</span>
+        <span class="investigation-model-badge">v1.0.4 · Suite UI</span>
       </div>
       <div id="external-launch-context" class="external-launch-context" hidden aria-live="polite"></div>
       <div class="investigation-steps investigation-setup-grid" aria-label="Investigation setup">
@@ -193,6 +171,33 @@
       </div>
       <div id="investigation-result-body" class="investigation-result-body"></div>
     </section>
+
+    <details class="usage-manual help-hub" id="usage-manual">
+      <summary>
+        <div class="help-summary-copy"><span>使い方・表示の読み方</span><small>Search → Context → Result → 必要なら Further Investigation</small></div>
+        <em class="help-first-time">初めての方へ</em>
+      </summary>
+      <div class="usage-manual-body">
+        <div class="usage-flow usage-flow-v067" aria-label="Threat Investigation usage guide">
+          <article><span class="usage-stage">SEARCH</span><div><strong>STEP 1 · 調査対象を検索・確定</strong><p>名前 / Alias / ATT&amp;CK IDを検索します。種類が分からない場合はAllのままで始め、複数候補なら1件を選びます。</p></div></article>
+          <article><span class="usage-stage">CONTEXT</span><div><strong>STEP 2 · 必要なら調査観点を変更</strong><p>標準はGeneralです。Identity / VirtualizationなどのLensやMy EnvironmentのOverlayは、必要な場合だけ追加します。</p></div></article>
+          <article><span class="usage-stage result-stage">RESULT</span><div><strong>STEP 3 · Findingを起点に読む</strong><p>まずFindingを確認し、必要に応じてContext / Evidence / Further Investigationへ進みます。</p></div></article>
+          <article><span class="usage-stage optional-stage">FURTHER</span><div><strong>Optional · 必要な情報だけ深掘り</strong><p>現在の調査対象を保ったままTechnique / Software / Profileなどを確認します。独立したSTEP 4ではありません。</p></div></article>
+        </div>
+        <div class="help-reading-block">
+          <div class="help-reading-heading"><strong>表示の読み方</strong><span>数値や関係の意味を確認</span></div>
+          <div class="guide-grid compact-guide-grid">
+            <div><strong>Threat Actor</strong><span>UI上の呼称。データ上はMITRE ATT&amp;CK Group（STIX: intrusion-set）を使用します。</span></div>
+            <div><strong>Technique / Software / Campaign</strong><span>ATT&amp;CKに記録された直接relationshipを中心に表示します。</span></div>
+            <div><strong>Investigation Lens</strong><span>調査観点です。Curated LensはMITREの正式分類ではありません。</span></div>
+            <div><strong>Environment Overlay</strong><span>任意の自環境Contextです。Normalized overlapはATT&amp;CK relationshipではありません。</span></div>
+            <div><strong>Entity Resolution</strong><span>完全一致は自動確定。前方一致・部分一致は候補として表示し、曖昧なまま分析を開始しません。</span></div>
+            <div><strong>Relation counts</strong><span>件数は脅威度・現在の活動量・攻撃頻度を意味しません。</span></div>
+          </div>
+        </div>
+        <p class="usage-caveat"><b>Evidence boundary:</b> ATT&amp;CKの直接relationship、Dashboard独自のLens、Environment Overlayによる閲覧補助を区別して表示します。共通TechniqueだけからActor↔CVEやActor↔Productを推定しません。</p>
+      </div>
+    </details>
 
     <section class="panel environment-panel environment-settings-panel" id="my-environment">
       <details class="environment-settings-disclosure" id="environment-settings-disclosure">
@@ -311,14 +316,15 @@
   </main>
 
   <footer>
-    <span>© 2026 peridotan · v1.0.3</span>
+    <span>© 2026 peridotan · v1.0.4</span>
     <span><a href="./legal.html">Legal / Data Notice</a> · <a href="./LICENSE">MIT License</a></span>
   </footer>
 
 
   <button type="button" id="back-to-top" class="back-to-top" aria-label="ページ上部へ戻る" aria-hidden="true"><span aria-hidden="true">↑</span><b>Top</b></button>
 
+  <script>document.getElementById("open-usage-manual").addEventListener("click",()=>{document.getElementById("usage-manual").open=true});</script>
   <script src="./environment.js"></script>
-  <script src="./app.js?v=1.0.3"></script>
+  <script src="./app.js?v=1.0.4"></script>
 </body>
 </html>

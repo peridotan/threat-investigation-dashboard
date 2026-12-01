@@ -1,0 +1,483 @@
+/* Suite UI design v1.0 — canonical shared visual tokens and chrome.
+   Vendor locally, do not fetch cross-site CSS at runtime.
+   Consumers use .suite-ui and .suite-topbar* classes; theme/size state is local. */
+:root {
+  --suite-font-scale: 1;
+  --suite-bg:#f4f6f9; --suite-card:#fff; --suite-ink:#18283b;
+  --suite-muted:#536578; --suite-line:#dbe3eb; --suite-primary:#17365d;
+  --suite-soft:#e9eff6; --suite-link:#245b89; --suite-risk:#a24535;
+  --suite-shadow:0 2px 5px #18283b08;
+  --suite-max-width:1500px; --suite-radius:10px; --suite-gap:12px;
+  --suite-accent-sip:#17365d; --suite-accent-sil:#32689b;
+  --suite-accent-tid:#68609c; --suite-accent-vid:#287d68;
+}
+.suite-ui.dark {
+  color-scheme:dark;
+  --suite-bg:#111b28; --suite-card:#1b2a39; --suite-ink:#edf3f9;
+  --suite-muted:#b4c3d4; --suite-line:#3b4c5e; --suite-primary:#9cc9ed;
+  --suite-soft:#233b51; --suite-link:#a8d1f5; --suite-risk:#ffad9b;
+  --suite-shadow:none;
+}
+.suite-ui .suite-topbar {background:var(--suite-card);border-bottom:1px solid var(--suite-line)}
+.suite-ui .suite-topbar-inner {
+  width:min(var(--suite-max-width),calc(100% - 40px));margin:auto;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:12px;padding:7px 0;min-height:56px;box-sizing:border-box;
+}
+.suite-ui .suite-topbar-brand {
+  font-size:calc(10px * var(--suite-font-scale));letter-spacing:.08em;
+  font-weight:800;color:var(--suite-muted);white-space:nowrap;
+}
+.suite-ui .suite-topbar-links {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+  padding:3px;border:1px solid var(--suite-line);border-radius:10px;min-width:0;
+  background:var(--suite-card);
+}
+.suite-ui .suite-topbar-links a {
+  display:grid;align-content:center;gap:1px;text-align:left;padding:4px 8px;
+  border:0;border-radius:7px;min-width:0;line-height:1.25;
+  background:transparent;color:var(--suite-ink);text-decoration:none;overflow-wrap:anywhere;
+}
+.suite-ui .suite-topbar-links strong {
+  font-size:calc(12px * var(--suite-font-scale));font-weight:700;white-space:normal;
+}
+.suite-ui .suite-topbar-links small {
+  font-size:calc(10px * var(--suite-font-scale));color:var(--suite-muted);
+  font-weight:500;white-space:normal;overflow-wrap:anywhere;
+}
+.suite-ui .suite-topbar-links a:hover {background:var(--suite-soft)}
+.suite-ui .suite-topbar-links a[aria-current=page] {background:#17365d;color:#fff}
+.suite-ui .suite-topbar-links a[aria-current=page] small {color:#dce7f2}
+.suite-ui .suite-topbar-tools {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;
+}
+.suite-ui .suite-topbar-tools button,.suite-ui .suite-topbar-tools a {
+  font-size:calc(11px * var(--suite-font-scale));padding:5px 8px;
+  border:1px solid var(--suite-line);border-radius:6px;color:var(--suite-ink);
+  background:var(--suite-card);white-space:nowrap;text-decoration:none;
+}
+.suite-ui .suite-topbar-tools button[aria-pressed=true] {background:#17365d;color:#fff;border-color:#17365d}
+.suite-ui .suite-size-control {display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.suite-ui .suite-size-control button {padding:4px 6px}
+.suite-ui :is(a,button,input,select):focus-visible {outline:3px solid #5c9dd1;outline-offset:2px}
+@media(max-width:1050px) {
+  .suite-ui .suite-topbar-inner {grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .suite-ui .suite-topbar-links {grid-column:1/-1;grid-row:2}
+}
+@media(max-width:760px) {
+  .suite-ui .suite-topbar-inner {width:calc(100% - 20px);grid-template-columns:minmax(0,1fr)}
+  .suite-ui .suite-topbar-links {grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .suite-ui .suite-topbar-brand {white-space:normal}
+}
+
+
+/* TID consumer adapter. Existing semantic evidence colors are preserved in light mode. */
+body.suite-ui {--text:var(--suite-ink);--muted:var(--suite-muted);--line:var(--suite-line);--surface:var(--suite-card);--bg:var(--suite-bg);--shadow:var(--suite-shadow);background:var(--suite-bg);color:var(--suite-ink)}
+body.suite-ui.dark {
+  --actor-soft:#472c35;
+  --tid-fg-navy:#a8d1f5;
+  --tid-fg-actor:#f2a6a6;
+  --tid-fg-technique:#a6c9fc;
+  --tid-fg-software:#d2bffb;
+  --tid-fg-campaign:#9cddc4;
+  --tid-fg-blue:#9cc9ed;
+  --tid-fg-setup-accent:#9cc9ed;
+  --tid-fg-result-accent:#9cddc4;
+  --tid-fg-further-accent:#d2bffb;
+  --tid-fg-settings-accent:#b4c3d4;
+  --tid-fg-candidate-accent:#ffd28c;
+  --tid-fg-match-accent:#9cddc4;
+  --tid-border-e7b65f:#473e2e;
+  --tid-bg-fff8e8:#2b261a;
+  --tid-fg-744d0b:#c9b696;
+  --tid-translucent-card:#1b2a39;
+  --tid-bg-fbfcfe:#243443;
+  --tid-bg-edf1f6:#243443;
+  --tid-bg-eef3fa:#243443;
+  --tid-fg-536175:#b9c0c9;
+  --tid-bg-fff:#243443;
+  --tid-bg-f1f4f8:#243443;
+  --tid-fg-566477:#bac1ca;
+  --tid-bg-fafbfd:#243443;
+  --tid-fg-405067:#b0b7c2;
+  --tid-border-ccd6e4:#424446;
+  --tid-border-91a6c4:#373b40;
+  --tid-bg-f4f7fb:#243443;
+  --tid-border-bfc9d8:#3f4144;
+  --tid-bg-f5f7fb:#243443;
+  --tid-bg-f7f9fc:#243443;
+  --tid-fg-68758a:#c3c9d3;
+  --tid-border-e5c4c4:#464040;
+  --tid-fg-7b2d2d:#cca7a7;
+  --tid-fg-526177:#b8c0ca;
+  --tid-border-cfdae8:#424447;
+  --tid-fg-59687d:#bcc3cd;
+  --tid-fg-7b8798:#ccd2da;
+  --tid-border-b8c7da:#3e4144;
+  --tid-border-b8c8dd:#3e4145;
+  --tid-bg-f8fafc:#243443;
+  --tid-fg-6d7c91:#c5cdd7;
+  --tid-border-eef2f6:#484949;
+  --tid-border-9fb1ca:#3a3d41;
+  --tid-fg-718097:#c7ced9;
+  --tid-border-c8d5e7:#414347;
+  --tid-bg-f9fbfe:#243443;
+  --tid-fg-708098:#c7ceda;
+  --tid-border-e3cccc:#464242;
+  --tid-bg-fffafa:#243443;
+  --tid-border-d5dfec:#434547;
+  --tid-fg-3c648f:#aec1d6;
+  --tid-fg-8f3732:#d6aba9;
+  --tid-fg-6848a7:#c3b4e1;
+  --tid-fg-277054:#a4c7b9;
+  --tid-fg-40516a:#b0b8c4;
+  --tid-fg-7a8798:#ccd2da;
+  --tid-border-dfe6ef:#454648;
+  --tid-bg-f9fbfd:#243443;
+  --tid-border-d6e0ec:#444547;
+  --tid-border-ccd9ea:#424447;
+  --tid-bg-edf6f1:#243443;
+  --tid-fg-24634f:#a2c1b7;
+  --tid-border-cfe3da:#424644;
+  --tid-border-20885f:#23352e;
+  --tid-fg-176f50:#9cc6b7;
+  --tid-border-d6e5de:#444645;
+  --tid-bg-fbfdfc:#243443;
+  --tid-border-e2e9e6:#464746;
+  --tid-border-cdd9d4:#424443;
+  --tid-border-5b9f85:#2d3a35;
+  --tid-bg-e8f5ef:#243443;
+  --tid-border-cedbd5:#424443;
+  --tid-bg-edf3f0:#243443;
+  --tid-fg-4c6c60:#b5c5bf;
+  --tid-border-d8c98d:#444136;
+  --tid-bg-fff9e8:#2a261a;
+  --tid-fg-6e5613:#c6ba9a;
+  --tid-fg-7b6b3c:#ccc4ae;
+  --tid-fg-8b3636:#d4abab;
+  --tid-border-cfe1d9:#424644;
+  --tid-bg-f8fcfa:#243443;
+  --tid-bg-e9f5ef:#243443;
+  --tid-fg-236b52:#a2c4b8;
+  --tid-border-dbe8e2:#444746;
+  --tid-border-d5e2dc:#434645;
+  --tid-fg-39765f:#accabf;
+  --tid-border-74a892:#323b37;
+  --tid-bg-f3faf6:#243443;
+  --tid-border-d5dfeb:#434547;
+  --tid-border-b9d8ca:#3e4441;
+  --tid-bg-f2faf6:#243443;
+  --tid-border-e5c77b:#464133;
+  --tid-bg-fff9e9:#2a261a;
+  --tid-fg-795c10:#cbbd99;
+  --tid-fg-6f633b:#c6c1ad;
+  --tid-fg-8a7a4b:#d3ccb5;
+  --tid-fg-685b35:#c3bdaa;
+  --tid-fg-82744e:#cfc9b6;
+  --tid-border-d4dde9:#434547;
+  --tid-border-9fb0c6:#3a3d41;
+  --tid-border-17365d:#3f536c;
+  --tid-bg-f7fcf9:#243443;
+  --tid-bg-edf4ff:#21262e;
+  --tid-border-cad8eb:#414447;
+  --tid-border-d9e2ee:#444648;
+  --tid-border-a8bbd5:#3b3f43;
+  --tid-border-dfe7f1:#454748;
+  --tid-border-cbd8e8:#424447;
+  --tid-fg-66758a:#c2c9d3;
+  --tid-bg-e7f5ee:#1e2923;
+  --tid-border-75b99d:#323e39;
+  --tid-fg-176e4c:#9cc6b5;
+  --tid-border-edf1f6:#484849;
+  --tid-border-a9d7c4:#3b4440;
+  --tid-fg-187552:#9dc9b8;
+  --tid-fg-72571c:#c8bb9e;
+  --tid-fg-55705f:#bac7bf;
+  --tid-border-d9e4de:#444645;
+  --tid-fg-365d4d:#abbeb6;
+  --tid-border-cfdbea:#424447;
+  --tid-bg-eef4fb:#243443;
+  --tid-fg-6d5714:#c5bb9b;
+  --tid-bg-f5f9ff:#243443;
+  --tid-bg-dbe2ec:#22272e;
+  --tid-fg-7c899b:#cdd3db;
+  --tid-border-c9d5e5:#414346;
+  --tid-fg-45556d:#b2bac5;
+  --tid-fg-345f4f:#aabfb7;
+  --tid-border-dce9e3:#454746;
+  --tid-fg-4f6c60:#b7c5bf;
+  --tid-bg-eef7f2:#243443;
+  --tid-fg-426151:#b1c0b8;
+  --tid-fg-617189:#c0c7d3;
+  --tid-border-d8e2ee:#444648;
+  --tid-border-d3deeb:#434547;
+  --tid-border-9fb4cf:#3a3d42;
+  --tid-border-d8ad55:#443c2c;
+  --tid-bg-fff9ec:#2a261c;
+  --tid-fg-8a651c:#d3c19e;
+  --tid-fg-7b5b17:#ccbd9c;
+  --tid-bg-fff2d7:#2f2517;
+  --tid-fg-785714:#cbbb9b;
+  --tid-border-e5c986:#464135;
+  --tid-border-9aa9bc:#393b3f;
+  --tid-fg-33445c:#a9b2bd;
+  --tid-border-e2e8f0:#464748;
+  --tid-bg-e8eef5:#243443;
+  --tid-fg-526277:#b8c0ca;
+  --tid-bg-e7f4ed:#243443;
+  --tid-fg-207154:#a0c7b9;
+  --tid-bg-f0edf8:#243443;
+  --tid-fg-66538f:#c2b9d6;
+  --tid-bg-f3f6fa:#243443;
+  --tid-fg-42526a:#b1b8c4;
+  --tid-border-d9e1eb:#444647;
+  --tid-fg-63738a:#c1c8d3;
+  --tid-border-9fb6d2:#3a3e43;
+  --tid-bg-f7faff:#243443;
+  --tid-border-9aacbf:#393c3f;
+  --tid-fg-65768d:#c1cad5;
+  --tid-bg-f1f5f9:#243443;
+  --tid-border-cddbea:#424447;
+  --tid-fg-344761:#aab3c0;
+  --tid-border-dae4ef:#444648;
+  --tid-fg-5a6a80:#bcc4ce;
+  --tid-border-d8deef:#444548;
+  --tid-bg-fbfbfe:#243443;
+  --tid-border-dbe3ee:#444648;
+  --tid-border-9eb5d1:#393e43;
+  --tid-fg-67768b:#c2cad4;
+  --tid-border-cfe3d9:#424644;
+  --tid-border-dfe5ed:#454648;
+  --tid-bg-eeeaf7:#243443;
+  --tid-bg-fbfaff:#243443;
+  --tid-border-dbe3ed:#444648;
+  --tid-border-dfe6ee:#454648;
+  --tid-fg-64748a:#c1c9d3;
+  --tid-border-c8d9ec:#414447;
+  --tid-fg-1f5f9f:#a0bfdd;
+  --tid-border-ead7a8:#47443b;
+  --tid-bg-fffbf1:#29261f;
+  --tid-border-d8deea:#444547;
+  --tid-bg-fafbfc:#243443;
+  --tid-border-e0e6ed:#454648;
+  --tid-bg-fffdf8:#243443;
+  --tid-border-e3ca8f:#464137;
+  --tid-bg-fffaf0:#29261f;
+  --tid-fg-765919:#cabc9d;
+  --tid-bg-f5f7fa:#243443;
+  --tid-bg-fcfbfe:#243443;
+  --tid-border-8977ae:#36323c;
+  --tid-border-d8d2e8:#444347;
+  --tid-border-d9e1ea:#444647;
+  --tid-bg-f9fafc:#243443;
+  --tid-border-bfd6ee:#3f4448;
+  --tid-bg-f5f9fe:#243443;
+  --tid-border-e5cf96:#464238;
+  --tid-border-d9e0e9:#444547;
+  --tid-bg-eef2f6:#243443;
+  --tid-fg-775b1d:#cabd9f;
+  --tid-bg-fff4d8:#2e2617;
+  --tid-fg-556276:#bac0ca;
+  --tid-bg-edf1f5:#243443;
+  --tid-bg-e8edf3:#243443;
+  --tid-fg-536277:#b9c0ca;
+  --tid-fg-637286:#c1c8d1;
+  --tid-border-d4dce7:#434547;
+  --tid-border-e5eaf0:#464748;
+  --tid-border-cfc6e2:#424146;
+  --tid-bg-f7f4fc:#243443;
+  --tid-fg-5f4e86:#bfb6d1;
+  --tid-fg-5e6d82:#bec5cf;
+  --tid-fg-7c5e20:#cdbea0;
+  --tid-fg-53657a:#b9c1cc;
+  --tid-bg-eef6f2:#243443;
+  --tid-border-9ebbd8:#393f44;
+  --tid-fg-87641d:#d2c19f;
+  --tid-border-c9dbea:#414447;
+  --tid-bg-f7fbff:#243443;
+  --tid-border-dbe4ee:#444648;
+  --tid-bg-fbfdff:#243443;
+  --tid-border-cfe0f3:#424549;
+  --tid-bg-fbfcfd:#243443;
+  --tid-border-dfe5eb:#454647;
+  --tid-fg-122033:#9aa0a9;
+  --tid-fg-64748b:#c1c9d4;
+  --tid-bg-dbeafe:#1c2736;
+  --tid-fg-1d4ed8:#9fb6f9;
+  --tid-bg-eef2f7:#243443;
+  --tid-border-d8e6f5:#444649;
+  --tid-fg-172033:#9ca0a9;
+  --tid-bg-ede9fe:#272433;
+  --tid-fg-6d28d9:#c5a4f9;
+  --tid-bg-e2e8f0:#22272c;
+  --tid-fg-475569:#b3bac3;
+  --tid-border-cbd5e1:#424346;
+  --tid-fg-334155:#a9b0ba;
+  --tid-bg-f8fbff:#243443;
+  --tid-border-d9e7df:#444745;
+  --tid-bg-fbfefc:#243443;
+  --tid-border-d9e1e8:#444647;
+  --tid-border-a9b8c9:#3b3e41;
+  --tid-bg-f5f8fb:#243443;
+  --tid-border-e0e6ec:#454647;
+  --tid-fg-53657d:#b9c1cd;
+  --tid-bg-eaf3ff:#20272f;
+  --tid-border-cdd8e6:#424446;
+  --tid-border-b9d9ca:#3e4441;
+  --tid-bg-f6fbf8:#243443;
+  --tid-border-e3c98c:#464136;
+  --tid-fg-8a5b00:#d3bd91;
+  --tid-border-dce4ee:#454648;
+  --tid-border-86bca7:#353f3b;
+  --tid-bg-f0f3f7:#243443;
+  --tid-fg-66778e:#c2cad5;
+  --tid-fg-7a8797:#ccd2d9;
+  --tid-border-cfd9e6:#424446;
+  --tid-bg-edf3fa:#243443;
+  --tid-fg-60728a:#bfc8d3;
+  --tid-border-e5ebf2:#464749;
+  --tid-border-d8e3ef:#444648;
+  --tid-border-dbe6f1:#444648;
+  --tid-fg-16355b:#9caabd;
+  --tid-fg-6b788b:#c4cbd4;
+  --tid-border-c8d7e8:#414447;
+  --tid-bg-e7eef7:#22272d;
+  --tid-border-cad8e8:#414447;
+  --tid-border-b9cde3:#3e4246;
+  --tid-border-d7e2ee:#444648;
+  --tid-bg-e3edf8:#20272f;
+  --tid-border-dde5ee:#454648;
+  --tid-fg-748198:#c9cfda;
+  --tid-border-d8e4ef:#444648;
+  --tid-border-dbe5ef:#444648;
+  --tid-bg-eef6ff:#21272d;
+  --tid-fg-8290a4:#cfd6e0;
+  --tid-fg-405168:#b0b8c3;
+  --tid-border-aebed1:#3c3f43;
+  --tid-fg-7a8799:#ccd2da;
+  --tid-border-98a9bd:#383b3f;
+  --tid-fg-25364e:#a3abb6;
+  --tid-fg-77859a:#cad1db;
+  --tid-bg-eef3f8:#243443;
+  --tid-fg-66768c:#c2cad4;
+  --tid-border-e4eaf1:#464748;
+  --tid-border-e6ebf2:#464749;
+  --tid-border-e5eaf1:#464748;
+  --tid-fg-6b5b2b:#c4bda6;
+  --tid-bg-f5f8fc:#243443;
+  --tid-fg-607087:#bfc7d2;
+  --tid-bg-fcfdff:#243443;
+  --tid-bg-fcfbff:#243443;
+  --tid-border-bfd4e9:#3f4347;
+  --tid-bg-f6faff:#243443;
+  --tid-border-e0e6ee:#454648;
+  --tid-fg-6e7d91:#c6cdd7;
+  --tid-fg-7b889b:#ccd2db;
+  --tid-bg-fcfdfe:#243443;
+  --tid-border-e6ebf1:#464748;
+  --tid-fg-708097:#c7ced9;
+  --tid-bg-eef5f1:#243443;
+  --tid-fg-287154:#a4c7b9;
+  --tid-bg-edf6ff:#20272d;
+  --tid-border-78a8d8:#333b44;
+  --tid-fg-173f6f:#9cafc6;
+  --tid-bg-f3f8fe:#243443;
+  --tid-bg-eef8f3:#243443;
+  --tid-border-68ad8f:#303c37;
+  --tid-fg-687991:#c3cbd7;
+  --tid-fg-5c6f88:#bdc6d2;
+  --tid-border-dbe4ef:#444648;
+  --tid-fg-27476f:#a4b3c6;
+  --tid-fg-6f86a2:#c6d1df;
+  --tid-border-d9d5eb:#444347;
+  --tid-fg-6d55a3:#c5badf;
+  --tid-fg-44346c:#b2aac5;
+  --tid-bg-f0ecf8:#243443;
+  --tid-border-9fb7d2:#3a3e43;
+  --tid-fg-183f6b:#9dafc4;
+  --tid-bg-eaf4ff:#20272f;
+  --tid-border-6f9fd1:#313a43;
+  --tid-fg-123963:#9aacc1;
+  --tid-border-e1dcef:#464548;
+  --tid-fg-786f8d:#cbc6d5;
+  --tid-border-d7e3f1:#444648;
+  --tid-border-2d6fb3:#4d78a4;
+  --tid-fg-234568:#a2b2c3;
+  --tid-fg-356a9d:#aac4dc;
+  --tid-fg-163b65:#9cadc1;
+  --tid-fg-60758c:#bfc9d4;
+  --tid-fg-66798f:#c2cbd6;
+  --tid-fg-52657d:#b8c1cd;
+  --tid-border-6f93bf:#31373f;
+  --tid-bg-eef5fb:#243443;
+  --tid-border-cddcec:#424547;
+  --tid-border-55779b:#2c3239;
+  --tid-bg-f8fbfe:#243443;
+  --tid-fg-56708b:#bac7d4;
+  --tid-fg-183b63:#9dadc1;
+  --tid-fg-5f7186:#bfc7d1;
+  --tid-border-d9e2ea:#444647;
+  --tid-bg-f7f9fb:#243443;
+  --tid-fg-17324d:#9ca9b6;
+  --tid-fg-607080:#bfc7ce;
+  --tid-fg-17365d:#9cabbe;
+  --tid-border-dce3ed:#454648;
+  --tid-border-c7d3e2:#414346;
+  --tid-border-b7c6d8:#3e4144;
+  --tid-border-cbd6e4:#424446;
+  --tid-border-8fa7c5:#373b40;
+  --tid-border-e2c0c0:#464040;
+  --tid-fg-8a3030:#d3a8a8;
+  --tid-border-bfd0e8:#3f4247;
+  --tid-fg-315e9b:#a9bedb;
+}
+.suite-ui .site-header,.suite-ui main,.suite-ui .suite-footer-inner {width:min(var(--suite-max-width),calc(100% - 40px));max-width:none;margin-inline:auto}
+.suite-ui .site-header{padding:12px 0 7px;align-items:center;gap:12px;border-bottom:1px solid var(--suite-line)}
+.suite-ui .hero-copy{max-width:100%;min-width:0}
+.suite-ui .site-header .eyebrow{margin:0 0 2px;font-size:calc(11px * var(--suite-font-scale));color:var(--suite-accent-tid)}
+.suite-ui.dark .site-header .eyebrow{color:#d2bffb}
+.suite-ui .site-header h1{font-size:calc(26px * var(--suite-font-scale));line-height:1.2;margin:0}
+.suite-ui .site-header .subtitle{font-size:calc(13px * var(--suite-font-scale));line-height:1.5;margin:4px 0 0;max-width:950px}
+.suite-ui .site-header .header-actions{min-width:0;width:auto;flex-shrink:0;padding:0}
+.suite-ui .source-links a{font-size:calc(11px * var(--suite-font-scale));padding:6px 9px}
+.suite-ui .status-row{padding:6px 0;font-size:calc(12px * var(--suite-font-scale));flex-wrap:wrap}
+.suite-ui .panel,.suite-ui .reading-guide,.suite-ui .kpi-card,.suite-ui .notice{background:var(--suite-card);border-radius:var(--suite-radius)}
+.suite-ui .panel{padding:12px;margin-bottom:12px}
+.suite-ui .panel-heading{margin-bottom:8px}
+.suite-ui .panel h2,.suite-ui .investigation-workflow .panel-heading h2,.suite-ui .investigation-result-panel .panel-heading h2{font-size:calc(18px * var(--suite-font-scale));line-height:1.25}
+.suite-ui .panel-heading .section-kicker{margin:0 0 3px}
+.suite-ui .panel-heading .muted{margin:4px 0 0;font-size:calc(12px * var(--suite-font-scale))}
+.suite-ui .help-hub{margin-bottom:10px;border-radius:var(--suite-radius)}
+.suite-ui .help-hub>summary{padding:8px 12px}
+.suite-ui .investigation-setup-grid{gap:12px}
+.suite-ui .investigation-step{padding:12px;border-radius:var(--suite-radius)}
+.suite-ui .investigation-query-row{margin-top:7px}
+.suite-ui .investigation-query-row input{padding:8px 10px;background:var(--suite-card);color:var(--suite-ink)}
+.suite-ui .investigation-resolution,.suite-ui .related-tool-link{margin-top:7px}
+.suite-ui .related-tool-link{padding-top:6px}
+.suite-ui .context-current-item{padding:7px 9px}
+.suite-ui .suite-topbar-utilities{justify-content:flex-end;gap:6px}
+.suite-ui .font-size-control{padding:0;border:0;background:transparent;gap:3px;width:auto}
+.suite-ui .font-size-buttons{background:transparent;padding:0;gap:2px}
+.suite-ui .font-size-control-label b{color:var(--suite-muted)}
+.suite-ui .suite-repository-link{min-height:0;box-shadow:none}
+.suite-ui .suite-footer{background:var(--suite-card);color:var(--suite-muted);margin-top:18px;border-color:var(--suite-line)}
+.suite-ui .suite-topbar-links a{box-shadow:none}
+.suite-ui .suite-topbar-brand{grid-column:auto}
+.suite-ui a:focus-visible,.suite-ui button:focus-visible{outline-offset:2px}
+.suite-ui.dark input,.suite-ui.dark select,.suite-ui.dark textarea{background:var(--suite-card);color:var(--suite-ink);border-color:var(--suite-line)}
+.suite-ui.dark .suite-topbar-links a[aria-current=page]{background:#17365d;color:#fff}
+@media(max-width:1050px){.suite-ui .site-header{flex-wrap:wrap}.suite-ui .site-header .header-actions{width:100%}.suite-ui .header-reference-label{text-align:left}.suite-ui .suite-topbar-utilities{justify-content:flex-end}}
+@media(max-width:760px){.suite-ui .site-header,.suite-ui main,.suite-ui .suite-footer-inner{width:calc(100% - 20px)}.suite-ui .site-header h1{font-size:calc(21px * var(--suite-font-scale))}.suite-ui .site-header{padding-top:10px}.suite-ui .investigation-setup-grid{grid-template-columns:minmax(0,1fr)}.suite-ui .suite-topbar-utilities{justify-content:flex-start}.suite-ui .panel-heading{flex-wrap:wrap}.suite-ui .status-row{gap:5px}.suite-ui .help-hub>summary{flex-wrap:wrap}}
+
+/* Keep primary search above fold; help remains accessible from the header. */
+.suite-ui .site-header{padding-block:8px 5px}
+.suite-ui .source-links{gap:5px;justify-content:flex-end}
+.suite-ui .source-links #open-usage-manual{background:var(--suite-soft);color:var(--suite-link)}
+.suite-ui .header-reference-block{gap:3px}
+.suite-ui .investigation-workflow .investigation-heading{margin-bottom:5px}
+.suite-ui .investigation-workflow .step-heading{margin-bottom:6px}
+.suite-ui .investigation-workflow .investigation-query-row{margin-top:4px}
+.suite-ui .help-hub{scroll-margin-top:10px}
+@media(min-width:1051px){.suite-ui .site-header{flex-direction:row;flex-wrap:nowrap}.suite-ui .hero-copy{flex:1 1 auto}.suite-ui .header-actions{flex:0 0 auto}.suite-ui .suite-topbar-inner{gap:8px}.suite-ui .suite-topbar-tools{gap:4px}.suite-ui .suite-topbar-tools a,.suite-ui .suite-topbar-tools button{padding-inline:6px}}
+@media(max-width:1050px){.suite-ui .source-links{justify-content:flex-start}}
