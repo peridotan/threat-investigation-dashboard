@@ -6,8 +6,8 @@ let externalLaunchContext = null;
 const lookups = { actors: new Map(), techniques: new Map(), software: new Map(), campaigns: new Map() };
 const ENV_STORE = window.PeridotanEnvironment || null;
 const SHARED_STORE=window.PeridotanSharedEnvironment.createStore();
-// Activation is a separate deployment after VID reader verification.
-const SHARED_ACTIVATION_ENABLED=false;
+// VID's shared reader has passed QA and been published. Migration still requires explicit confirmation.
+const SHARED_ACTIVATION_ENABLED=true;
 let sharedProfile=null, sharedError='', migrationPreview=null, sharedBusy=false;
 let migrationCatalogs=null,migrationImpactReady=false,migrationFetchSequence=0;
 let environment = ENV_STORE ? ENV_STORE.load() : {schema_version:'1.0',updated_at:null,platforms:[],products:[],technologies:[]};
@@ -729,7 +729,7 @@ async function loadMigrationCatalogs(){
 function updateMigrationImpact(rows){
   const box=$('shared-env-impact');
   migrationImpactReady=false;
-  if(!migrationPreview||!migrationCatalogs||!rows)return;
+  if(!migrationPreview||!migrationCatalogs||!rows){if(migrationCatalogs&&migrationPreview)box.textContent='移行方法を選択してください。';return;}
   box.replaceChildren();
   for(const data of migrationCatalogs){
     const delta=window.PeridotanSharedEnvironment.compareMatches(migrationPreview.vid,rows,data.records);
@@ -824,7 +824,7 @@ function renderEnvironmentProductSuggestion() {
   if(!vendor.trim())return;
   if((analysis.status==='canonical'||analysis.status==='canonical-vendor')&&analysis.canonical&&analysis.changed){
     box.hidden=false; box.classList.add('safe');
-    box.innerHTML=`<div><strong>表記を正規化します</strong><span>追加時に <b>${esc(analysis.canonical.vendor)}${analysis.canonical.product?` / ${esc(analysis.canonical.product)}`:''}</b> として保存します。</span></div>`;
+    box.innerHTML=`<div><strong>${sharedProfile?'既知の表記候補':'表記を正規化します'}</strong><span>${sharedProfile?'入力した表記のまま保存します。候補:':'追加時に'} <b>${esc(analysis.canonical.vendor)}${analysis.canonical.product?` / ${esc(analysis.canonical.product)}`:''}</b>${sharedProfile?'（自動変更しません）':' として保存します。'}</span></div>`;
     return;
   }
   if(analysis.status==='vendor-mismatch'&&analysis.canonical){
@@ -874,9 +874,10 @@ function addEnvironmentProduct() {
   if(!vendor) return;
   const analysis=ENV_STORE?.analyzeProduct?.(vendor,product);
   const safeCanonical=analysis&&['canonical','canonical-vendor'].includes(analysis.status)&&analysis.canonical;
-  const entry=safeCanonical?analysis.canonical:{vendor,product};
+  const entry=!sharedProfile&&safeCanonical?analysis.canonical:{vendor,product};
   const rows=[...(environment.products||[])];
-  if(!rows.some(x=>normalize(x.vendor)===normalize(entry.vendor)&&normalize(x.product)===normalize(entry.product))) rows.push(entry);
+  const productKey=v=>sharedProfile?String(v??'').trim().toLowerCase():normalize(v);
+  if(!rows.some(x=>productKey(x.vendor)===productKey(entry.vendor)&&productKey(x.product)===productKey(entry.product))) rows.push(entry);
   $('environment-vendor-input').value=''; $('environment-product-input').value='';
   saveEnvironment({...environment,products:rows});
 }
