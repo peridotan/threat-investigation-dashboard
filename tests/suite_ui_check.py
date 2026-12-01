@@ -26,8 +26,9 @@ with sync_playwright() as p:
             if theme=="dark":
                 assert page.locator("#investigation-query").evaluate("e=>getComputedStyle(e,'::placeholder').color")== "rgb(180, 195, 212)"
             data=page.request.get(url+"data/dashboard.json").json()
-            assert int(page.locator("#kpi-techniques").inner_text().replace(",",""))==len(data["techniques"])
-            assert int(page.locator("#kpi-actor-linked-techniques").inner_text().replace(",",""))==len({t for a in data["actors"] for t in a.get("techniques",[])})
+            expect(page.locator("#kpi-techniques")).to_have_text(f"{len(data['techniques']):,}")
+            linked_count=len({t for a in data["actors"] for t in a.get("techniques",[])})
+            expect(page.locator("#kpi-actor-linked-techniques")).to_have_text(f"{linked_count:,}")
             for w,h in [(1920,1080),(1366,768),(1280,720),(390,844),(360,780),(320,640)]:
                 page.set_viewport_size({"width":w,"height":h})
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2"),(theme,size,w,"horizontal overflow")
