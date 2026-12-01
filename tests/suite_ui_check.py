@@ -75,7 +75,8 @@ with sync_playwright() as p:
     p1=ctx.new_page();p2=ctx.new_page()
     p1.goto(url+"#my-environment",wait_until="networkidle")
     expect(p1.locator("#environment-product-add")).to_be_visible()
-    expect(p1.locator("#shared-env-start")).to_be_hidden()
+    expect(p1.locator("#shared-env-start")).to_be_visible()
+    expect(p1.locator("#shared-env-confirm")).to_be_disabled()
     expect(p1.locator("#shared-env-state")).to_have_attribute("data-mode","legacy")
     p2.goto(url,wait_until="networkidle")
     profile={"schema_version":"2.0","revision":1,"updated_at":"2026-12-01T00:00:00Z","platforms":["Windows"],"products":[{"vendor":"Example vendor","product":"Example product"}],"technologies":["PowerShell"]}
@@ -94,6 +95,52 @@ with sync_playwright() as p:
     expect(p1.locator("#environment-product-add")).to_be_disabled()
     assert p1.evaluate("localStorage.getItem('peridotan-security-environment-v2')")=="{"
     ctx.close()
+    # Compare against real published VID data via exact static public URLs.
+    # Local test server routes only the two public dataset requests.
+    import json
+    ctx=browser.new_context(viewport={"width":1366,"height":768})
+    q=ctx.new_page()
+    published="https://peridotan.github.io/vulnerability-intelligence-dashboard/data/"
+    catalogs={}
+    for name in ("exploited","emerging"):
+        res=q.request.get(published+name+".json",timeout=60000)
+        assert res.ok,(name,res.status)
+        catalogs[name]=res.json()
+        assert catalogs[name]["vulnerabilities"]
+        q.route("**/vulnerability-intelligence-dashboard/data/"+name+".json",lambda route,n=name:route.fulfill(json=catalogs[n]))
+    first=catalogs["exploited"]["vulnerabilities"][0]
+    vendor=first["vendorProject"]; product=first["product"]
+    tid={"schema_version":"1.0","platforms":["Windows"],"products":[{"vendor":vendor,"product":""}],"technologies":["PowerShell"]}
+    old=[{"vendor":vendor.lower(),"product":product.lower()}]
+    q.goto(url+"#my-environment",wait_until="networkidle")
+    q.evaluate("([t,v])=>{localStorage.setItem('peridotan-security-environment-v1',JSON.stringify(t));localStorage.setItem('vulnerability-intelligence-watchlist-v0.9',JSON.stringify(v))}",[tid,old])
+    q.reload(wait_until="networkidle")
+    q.locator("#shared-env-start").click()
+    q.locator("#shared-env-choice").select_option("union")
+    expect(q.locator(".shared-env-impact-row")).to_have_count(2,timeout=60000)
+    for name,catalog in catalogs.items():
+        def ids(wide):
+            out=set()
+            for item in catalog["vulnerabilities"]:
+                pairs=[{"vendor":item.get("vendorProject") or "Unknown","product":item.get("product") or "Unknown"}] if name=="exploited" else item.get("affectedProducts") or []
+                if any(str(p["vendor"]).strip().lower()==vendor.strip().lower() and (wide or str(p["product"]).strip().lower()==product.strip().lower()) for p in pairs):
+                    out.add(item["cveID"])
+            return out
+        before,after=ids(False),ids(True)
+        loc=q.locator(f'.shared-env-impact-row[data-source="{name}"]')
+        expect(loc).to_have_attribute("data-before",str(len(before)))
+        expect(loc).to_have_attribute("data-after",str(len(after)))
+    expect(q.locator("#shared-env-confirm")).to_be_disabled()
+    assert q.evaluate("localStorage.getItem('peridotan-security-environment-v2')") is None
+    q.locator("#shared-env-choice").select_option("vid")
+    for name in catalogs:
+        loc=q.locator(f'.shared-env-impact-row[data-source="{name}"]')
+        assert loc.get_attribute("data-before")==loc.get_attribute("data-after")
+    q.locator("#shared-env-cancel").click()
+    expect(q.locator("#shared-env-preview")).to_be_hidden()
+    assert q.evaluate("localStorage.getItem('peridotan-security-environment-v2')") is None
+    ctx.close()
+    print("PASS real VID catalog migration impact and non-mutating preview",flush=True)
     print("PASS gated migration, shared editor, cross-tab updates and corrupt profile protection",flush=True)
     browser.close()
 print("PASS 36 viewport/font/theme configurations and 6 actor investigations")
