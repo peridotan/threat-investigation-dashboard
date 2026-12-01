@@ -417,3 +417,6 @@
 
 ## v1.0.8 — explicit shared Profile activation
 - Enable migration only after user confirmation and successful impact comparison. Preserve exact product names after activation. Browser acceptance uses candidate TID and real published VID on the same origin, with disposable synthetic storage; no real user data changes. Recheck matching counts, read-only projection, add/remove/clear, legacy keys and network boundary.
+
+## v1.0.9 — final mobile settings polish
+- Reduce nested settings insets on phone layouts and emphasize the enabled migration confirmation button. Require migration panel width of at least 76% of viewport at 320 and 390 px, in both themes, without horizontal overflow. No data or migration logic changes.

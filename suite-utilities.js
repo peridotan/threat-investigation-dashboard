@@ -129,7 +129,7 @@
     } else if (path.includes('/threat-investigation-dashboard/')) {
       config = {
         tool: 'Threat Investigation',
-        version: 'v1.0.8',
+        version: 'v1.0.9',
         repo: 'https://github.com/peridotan/threat-investigation-dashboard',
         license: './license.html',
         legal: './legal.html',

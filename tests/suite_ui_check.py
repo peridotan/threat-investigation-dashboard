@@ -117,6 +117,15 @@ with sync_playwright() as p:
     q.locator("#shared-env-start").click()
     q.locator("#shared-env-choice").select_option("union")
     expect(q.locator(".shared-env-impact-row")).to_have_count(2,timeout=60000)
+    for theme in ("light","dark"):
+        if (q.locator("#theme").get_attribute("aria-pressed")=="true")!=(theme=="dark"):q.locator("#theme").click()
+        for width in (390,320):
+            q.set_viewport_size({"width":width,"height":844})
+            assert q.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
+            rect=q.locator("#shared-env-panel").bounding_box()
+            assert rect and rect["width"]>=width*.76,(width,rect)
+            q.locator("#shared-env-panel").screenshot(path=str(out/f"migration-compact-{theme}-{width}.png"))
+    q.set_viewport_size({"width":1366,"height":768})
     for name,catalog in catalogs.items():
         def ids(wide):
             out=set()

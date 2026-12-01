@@ -488,3 +488,16 @@ body.suite-ui.dark {
 .suite-ui .shared-env-panel{border:1px solid var(--suite-line);border-radius:10px;padding:12px;background:var(--suite-card);overflow-wrap:anywhere;margin:8px 0;color:var(--suite-ink)}.suite-ui .shared-env-panel p{margin:6px 0;color:var(--suite-muted)}.suite-ui .shared-env-panel button,.suite-ui .shared-env-panel select{background:var(--suite-card);border:1px solid var(--suite-line);border-radius:6px;padding:6px;color:var(--suite-ink);margin:3px}.suite-ui .shared-env-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.suite-ui .shared-env-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--suite-bg);padding:8px;color:var(--suite-ink)}.suite-ui .shared-env-panel [hidden]{display:none!important}@media(max-width:760px){.suite-ui .shared-env-columns{grid-template-columns:1fr}}
 
 .suite-ui .shared-env-impact-row{padding:10px;margin:6px 0;border:1px solid var(--suite-line);border-radius:8px}.suite-ui .shared-env-impact-row small{color:var(--suite-muted)}.suite-ui .shared-env-impact-row pre{max-height:240px;overflow:auto}.suite-ui .shared-env-panel button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Reduce accumulated inset from the three nested settings disclosures on phones. */
+@media(max-width:760px){
+  .suite-ui .panel.environment-settings-panel{padding:4px}
+  .suite-ui .environment-settings-content{padding:0 6px 8px}
+  .suite-ui .environment-profile-manager-body{padding:0 5px 7px}
+  .suite-ui .environment-editor-body{padding:0 5px 7px;min-width:0}
+  .suite-ui .shared-env-panel{padding:8px;min-width:0}
+  .suite-ui .shared-env-panel pre{padding:6px}
+  .suite-ui .shared-env-panel button,.suite-ui .shared-env-panel select{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+.suite-ui #shared-env-confirm:not(:disabled){background:#17365d;color:#fff;border-color:#17365d;font-weight:700}
+.suite-ui.dark #shared-env-confirm:not(:disabled){background:#32689b;color:#fff;border-color:#477eae}
