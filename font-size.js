@@ -112,10 +112,11 @@
     const next = isValidSize(value) ? value : 'standard';
     const { label, scale } = SIZES[next];
     root.dataset.fontSize = next;
+    root.style.setProperty('--suite-font-scale', String(scale));
     applyRootScale(scale);
     applyRuleScale(scale);
 
-    document.querySelectorAll('[data-font-size]').forEach((button) => {
+    document.querySelectorAll('button[data-font-size]').forEach((button) => {
       const active = button.dataset.fontSize === next;
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -126,7 +127,7 @@
   }
 
   function bindControls() {
-    document.querySelectorAll('[data-font-size]').forEach((button) => {
+    document.querySelectorAll('button[data-font-size]').forEach((button) => {
       button.addEventListener('click', () => applyPreference(button.dataset.fontSize));
     });
   }
@@ -137,6 +138,7 @@
     collectDashboardFontRules();
     bindControls();
     applyPreference(readPreference(), false);
+    window.addEventListener('storage', e => { if (e.key === STORAGE_KEY || e.key === null) applyPreference(readPreference(), false); });
   }
 
   if (document.readyState === 'loading') {

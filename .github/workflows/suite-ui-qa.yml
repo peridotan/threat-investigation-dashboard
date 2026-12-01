@@ -1,0 +1,30 @@
+name: Suite UI v1 browser QA
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'index.html'
+      - '*.css'
+      - '*.js'
+      - 'tests/**'
+      - '.github/workflows/suite-ui-qa.yml'
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python tests/suite_ui_check.py
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tid-suite-ui-qa
+          path: qa-ui/

@@ -1,0 +1,62 @@
+"""Suite UI regression using the checked-in public ATT&CK dataset and actual app."""
+import functools,http.server,threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory="."))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f"http://127.0.0.1:{server.server_port}/"
+out=Path("qa-ui")
+out.mkdir(exist_ok=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for theme in ("light","dark"):
+        for size,scale in (("standard",1),("large",1.15),("xlarge",1.3)):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.add_init_script(f"""localStorage.setItem('peridotan-security-suite-font-size-v1','{size}');localStorage.setItem('peridotan-security-suite-theme-v1','{theme}');""")
+            page.goto(url,wait_until="networkidle")
+            expect(page.locator("#load-status")).to_contain_text("MITRE ATT&CK Enterprise data loaded",timeout=60000)
+            assert page.locator("html").get_attribute("data-font-size")==size
+            assert float(page.locator("html").evaluate("e=>getComputedStyle(e).getPropertyValue('--suite-font-scale')"))==scale
+            assert page.locator("body").evaluate("e=>e.classList.contains('dark')")== (theme=="dark")
+            assert page.locator("button[data-font-size][aria-pressed=true]").count()==1
+            assert page.locator(".suite-topbar-links a").count()==4
+            expect(page.locator(".suite-topbar-links [aria-current=page]")).to_have_attribute("data-suite-key","investigate")
+            for w,h in [(1920,1080),(1366,768),(1280,720),(390,844),(360,780),(320,640)]:
+                page.set_viewport_size({"width":w,"height":h})
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2"),(theme,size,w,"horizontal overflow")
+                for sel in [".suite-topbar-links a",".suite-topbar-tools button","#investigation-query"]:
+                    for loc in page.locator(sel).all():
+                        rect=loc.bounding_box()
+                        assert rect and rect["x"]>=-1 and rect["x"]+rect["width"]<=w+1,(theme,size,w,sel,rect)
+                if size=="standard" and w>=1280:
+                    assert page.locator("#investigation-query").bounding_box()["y"]<h/2,(theme,w,"search too low")
+                if size=="standard" and w in (1366,390):
+                    page.screenshot(path=str(out/f"{theme}-{w}.png"))
+                print("PASS UI",theme,size,w,h,flush=True)
+            page.set_viewport_size({"width":1366,"height":768})
+            # Test actual investigation with context entry; selecting an entity must not auto-run.
+            page.goto(url+"?from=security-intelligence-portal&entity=actor:G0032",wait_until="networkidle")
+            expect(page.locator("#load-status")).to_contain_text("MITRE ATT&CK Enterprise data loaded",timeout=60000)
+            expect(page.locator("#investigation-query")).to_have_value("G0032")
+            expect(page.locator("#investigation-result-status")).to_have_text("WAITING")
+            expect(page.locator("#investigation-start")).to_be_enabled()
+            page.locator("#investigation-start").click()
+            expect(page.locator("#investigation-result-status")).to_have_text("RESULT",timeout=30000)
+            assert page.locator("#investigation-result-body").inner_text().strip()
+            if size=="standard":
+                page.locator("#investigation-result").screenshot(path=str(out/f"result-{theme}.png"))
+            assert not errors,errors
+            print("PASS actor explicit investigation",theme,size,flush=True)
+            page.close()
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    page.goto(url,wait_until="networkidle")
+    page.locator("button[data-font-size=xlarge]").click()
+    page.locator("#theme").click()
+    page.reload(wait_until="networkidle")
+    assert page.locator("html").get_attribute("data-font-size")=="xlarge"
+    assert page.locator("body").evaluate("e=>e.classList.contains('dark')")
+    print("PASS presentation preferences persist",flush=True)
+    browser.close()
+print("PASS 36 viewport/font/theme configurations and 6 actor investigations")

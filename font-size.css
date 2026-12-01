@@ -8,21 +8,21 @@
   gap:8px;
   flex-wrap:wrap;
   padding:7px 9px;
-  border:1px solid #dce3ed;
+  border:1px solid var(--tid-border-dce3ed,#dce3ed);
   border-radius:10px;
-  background:rgba(255,255,255,.9);
+  background:var(--tid-translucent-card,rgba(255,255,255,.9));
 }
 .font-size-control-label{
   display:inline-flex;
   align-items:center;
   gap:6px;
-  color:#68758a;
+  color:var(--tid-fg-68758a,#68758a);
   font-size:11px;
   font-weight:800;
   white-space:nowrap;
 }
 .font-size-control-label b{
-  color:#17365d;
+  color:var(--tid-fg-17365d,#17365d);
   font-size:14px;
   letter-spacing:-.03em;
 }
@@ -31,13 +31,13 @@
   gap:3px;
   padding:3px;
   border-radius:8px;
-  background:#edf1f6;
+  background:var(--tid-bg-edf1f6,#edf1f6);
 }
 .font-size-buttons button{
   border:1px solid transparent;
   border-radius:6px;
   background:transparent;
-  color:#536175;
+  color:var(--tid-fg-536175,#536175);
   padding:5px 8px;
   font-size:11px;
   font-weight:850;
@@ -46,13 +46,13 @@
   transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
 }
 .font-size-buttons button:hover{
-  background:#fff;
-  border-color:#c7d3e2;
-  color:#17365d;
+  background:var(--tid-bg-fff,#fff);
+  border-color:var(--tid-border-c7d3e2,#c7d3e2);
+  color:var(--tid-fg-17365d,#17365d);
 }
 .font-size-buttons button[aria-pressed="true"]{
   background:#17365d;
-  border-color:#17365d;
+  border-color:var(--tid-border-17365d,#17365d);
   color:#fff;
   box-shadow:0 2px 7px rgba(23,54,93,.16);
 }
