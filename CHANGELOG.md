@@ -411,3 +411,6 @@
 
 ## v1.0.6 — shared Environment Profile editor preparation
 - Vendor canonical v2 store; existing v2 profiles are editable, legacy TID profile retained until explicit migration. Migration activation is disabled pending VID reader deployment and dataset parity QA. Direct settings anchor, local backup export, cross-tab refresh and visible corrupt-state errors. No profile transmission or scoring changes.
+
+## v1.0.7 — read-only migration impact preview
+- Display per-source matching CVE counts and exact added/removed IDs using the published VID catalogs. Uses static URLs only, never sends environment values; no migration activation. Real public dataset browser QA compares exact matching independently. Preview is not proof of exposure or safety.

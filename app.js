@@ -9,6 +9,7 @@ const SHARED_STORE=window.PeridotanSharedEnvironment.createStore();
 // Activation is a separate deployment after VID reader verification.
 const SHARED_ACTIVATION_ENABLED=false;
 let sharedProfile=null, sharedError='', migrationPreview=null, sharedBusy=false;
+let migrationCatalogs=null,migrationImpactReady=false,migrationFetchSequence=0;
 let environment = ENV_STORE ? ENV_STORE.load() : {schema_version:'1.0',updated_at:null,platforms:[],products:[],technologies:[]};
 
 const VIEWS = ['actors','techniques','software','campaigns'];
@@ -675,7 +676,7 @@ async function saveEnvironment(next) {
 }
 function rowLabel(r){return r.vendor+' / '+(r.product||'All products')}
 function showMigration(){
-  if(!SHARED_ACTIVATION_ENABLED||sharedBusy||sharedProfile||sharedError)return;
+  if(sharedBusy||sharedProfile||sharedError)return;
   try{
     migrationPreview=SHARED_STORE.preview();
     const p=migrationPreview;
@@ -686,6 +687,9 @@ function showMigration(){
     $('shared-env-choice').value='';
     $('shared-env-confirm').disabled=true;
     $('shared-env-selected').textContent='';
+    migrationCatalogs=null;migrationImpactReady=false;
+    $('shared-env-impact').textContent='公開CVEデータを取得しています。';
+    loadMigrationCatalogs();
     $('shared-env-message').textContent='移行方法を選び、製品一覧と照合対象の変化を確認してください。';
   }catch(e){reportEnvironmentError(e)}
 }
@@ -693,13 +697,64 @@ function selectedMigrationProducts(){
   const p=migrationPreview,choice=$('shared-env-choice').value;
   return !p?null:choice==='tid'?p.tid.products:choice==='vid'?p.vid:choice==='union'?p.proposed:null;
 }
+async function loadMigrationCatalogs(){
+  const seq=++migrationFetchSequence;
+  const base=new URL('../vulnerability-intelligence-dashboard/data/',location.href);
+  migrationCatalogs=null;migrationImpactReady=false;
+  $('shared-env-impact').textContent='公開CVEデータを取得しています。';
+  $('shared-env-confirm').disabled=true;
+  try{
+    const names=['exploited','emerging'];
+    const values=await Promise.all(names.map(async name=>{
+      // Static public dataset URLs only. Never send profile values.
+      const response=await fetch(new URL(name+'.json',base),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!response.ok)throw Error(name+' HTTP '+response.status);
+      const catalog=await response.json();
+      if(!Array.isArray(catalog.vulnerabilities)||!catalog.vulnerabilities.length)throw Error(name+' data unavailable');
+      const records=catalog.vulnerabilities.map(item=>({
+        id:item.cveID,
+        pairs:name==='exploited'?[{vendor:item.vendorProject||'Unknown',product:item.product||'Unknown'}]:Array.isArray(item.affectedProducts)?item.affectedProducts:[]
+      }));
+      if(records.some(r=>typeof r.id!=='string'||!r.id.trim()||r.pairs.some(p=>!p||typeof p.vendor!=='string'||typeof p.product!=='string')))throw Error(name+' invalid matching data');
+      return {name,records,generatedAt:catalog.metadata?.generatedAt||'不明'};
+    }));
+    if(seq!==migrationFetchSequence||!migrationPreview)return;
+    migrationCatalogs=values;updateMigrationSelection();
+  }catch(e){
+    if(seq!==migrationFetchSequence||!migrationPreview)return;
+    $('shared-env-impact').textContent='照合比較ができません。公開データを再取得してください。 '+e.message;
+    $('shared-env-confirm').disabled=true;
+  }
+}
+function updateMigrationImpact(rows){
+  const box=$('shared-env-impact');
+  migrationImpactReady=false;
+  if(!migrationPreview||!migrationCatalogs||!rows)return;
+  box.replaceChildren();
+  for(const data of migrationCatalogs){
+    const delta=window.PeridotanSharedEnvironment.compareMatches(migrationPreview.vid,rows,data.records);
+    const section=document.createElement('section');
+    section.className='shared-env-impact-row';
+    const h=document.createElement('strong');h.textContent=data.name==='exploited'?'Exploited / KEV':'Emerging / Loaded sample';section.append(h);
+    const p=document.createElement('p');p.textContent=delta.before+'件 → '+delta.after+'件（追加 '+delta.added.length+' / 除外 '+delta.removed.length+'）';section.append(p);
+    section.dataset.source=data.name;section.dataset.before=delta.before;section.dataset.after=delta.after;
+    for(const [label,ids] of [['追加されるCVE',delta.added],['除外されるCVE',delta.removed]]){
+      if(!ids.length)continue;
+      const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+      summary.textContent=label+' '+ids.length+'件';pre.textContent=ids.join('\n');details.append(summary,pre);section.append(details);
+    }
+    const note=document.createElement('small');note.textContent='比較対象 '+data.records.length+'件 / データ生成 '+data.generatedAt;section.append(note);box.append(section);
+  }
+  migrationImpactReady=true;
+}
 function updateMigrationSelection(){
   const rows=selectedMigrationProducts();
-  $('shared-env-confirm').disabled=!rows||sharedBusy;
+  updateMigrationImpact(rows);
+  $('shared-env-confirm').disabled=!SHARED_ACTIVATION_ENABLED||!rows||sharedBusy||!migrationImpactReady;
   $('shared-env-selected').textContent=rows?rows.map(rowLabel).join('\n')||'登録なし':'';
 }
 async function confirmMigration(){
-  if(!SHARED_ACTIVATION_ENABLED||!migrationPreview||!selectedMigrationProducts()||sharedBusy)return;
+  if(!SHARED_ACTIVATION_ENABLED||!migrationPreview||!selectedMigrationProducts()||sharedBusy||!migrationImpactReady)return;
   const choice=$('shared-env-choice').value;
   if(!window.confirm('選択した製品一覧へ移行します。VIDの照合範囲が変わることがあります。移行前データは保持します。続行しますか？'))return;
   sharedBusy=true;$('shared-env-confirm').disabled=true;
@@ -720,7 +775,7 @@ function exportEnvironment(){
 function renderSharedEnvironment(){
   $('shared-env-state').textContent=sharedError?'共通Profileを読み込めません。旧データには戻しません。':sharedProfile?'共通Profile v2 · revision '+sharedProfile.revision:SHARED_ACTIVATION_ENABLED?'旧TID Profileを使用中 · 移行可能':'旧TID Profileを使用中 · 共通化の準備中';
   $('shared-env-state').dataset.mode=sharedError?'error':sharedProfile?'shared':'legacy';
-  $('shared-env-start').hidden=!!sharedProfile||!!sharedError||!SHARED_ACTIVATION_ENABLED;
+  $('shared-env-start').hidden=!!sharedProfile||!!sharedError;
   $('shared-env-preview').hidden=!migrationPreview||!!sharedProfile||!!sharedError;
   $('environment-editor').querySelectorAll('input,button,select').forEach(e=>{if(!e.closest('#shared-env-panel'))e.disabled=!!sharedError;});
 }
@@ -2500,6 +2555,7 @@ async function init() {
   bindEvents();
   $('shared-env-start').addEventListener('click',showMigration);
   $('shared-env-choice').addEventListener('change',updateMigrationSelection);
+  $('shared-env-retry').addEventListener('click',loadMigrationCatalogs);
   $('shared-env-confirm').addEventListener('click',confirmMigration);
   $('shared-env-cancel').addEventListener('click',()=>{migrationPreview=null;$('shared-env-preview').hidden=true;});
   $('shared-env-export').addEventListener('click',exportEnvironment);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Threat Investigation v1.0.6</title>
+  <title>Threat Investigation v1.0.7</title>
   <meta name="description" content="MITRE ATT&CK Evidenceを基にThreat Actor / Software / Technique / Platformを調査し、関係性と根拠を確認する静的Threat Investigationツール。">
   <link rel="stylesheet" href="./style.css?v=1.0.4">
   <link rel="stylesheet" href="./font-size.css?v=1.0.4">
@@ -80,7 +80,7 @@
           <h2>Investigation Setup</h2>
           <p class="muted">①検索して調査対象を確定し、②Investigation Contextを決めてから調査を開始します。種類が分からなくてもAll検索から始められます。</p>
         </div>
-        <span class="investigation-model-badge">v1.0.6 · Suite UI</span>
+        <span class="investigation-model-badge">v1.0.7 · Suite UI</span>
       </div>
       <div id="external-launch-context" class="external-launch-context" hidden aria-live="polite"></div>
       <div class="investigation-steps investigation-setup-grid" aria-label="Investigation setup">
@@ -234,6 +234,11 @@
                       <p id="shared-env-differences"></p>
                       <label>移行方法<select id="shared-env-choice"><option value="">選択してください</option><option value="union">両方を統合</option><option value="tid">TIDの製品を採用</option><option value="vid">VIDの製品を採用</option></select></label>
                       <p>移行後の製品一覧</p><pre id="shared-env-selected"></pre>
+                      <p><b>VID照合結果の比較</b>（現在のVID Watchlistを基準）</p>
+                      <div id="shared-env-impact" role="status" aria-live="polite"></div>
+                      <p>KEVとEmergingは合算しません。未取得・未マッピングのCVEは比較対象外です。0件は安全性を示しません。比較は取得時点の公開データに基づきます。</p>
+                      <button type="button" id="shared-env-retry">公開データを再取得</button>
+                      <p>現在は移行前確認のみ利用できます。移行の有効化は別途実施します。</p>
                       <button type="button" id="shared-env-confirm" disabled>確認して移行</button>
                       <button type="button" id="shared-env-cancel">キャンセル</button>
                     </div>
@@ -331,7 +336,7 @@
   </main>
 
   <footer>
-    <span>© 2026 peridotan · v1.0.6</span>
+    <span>© 2026 peridotan · v1.0.7</span>
     <span><a href="./legal.html">Legal / Data Notice</a> · <a href="./LICENSE">MIT License</a></span>
   </footer>
 
