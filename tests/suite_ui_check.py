@@ -69,5 +69,31 @@ with sync_playwright() as p:
     assert page.locator("html").get_attribute("data-font-size")=="xlarge"
     assert page.locator("body").evaluate("e=>e.classList.contains('dark')")
     print("PASS presentation preferences persist",flush=True)
+    # Existing v2 synthetic profile is editable, but production migration
+    # activation remains disabled until VID is deployed and end-to-end tested.
+    ctx=browser.new_context(viewport={"width":1366,"height":768})
+    p1=ctx.new_page();p2=ctx.new_page()
+    p1.goto(url+"#my-environment",wait_until="networkidle")
+    expect(p1.locator("#environment-product-add")).to_be_visible()
+    expect(p1.locator("#shared-env-start")).to_be_hidden()
+    expect(p1.locator("#shared-env-state")).to_have_attribute("data-mode","legacy")
+    p2.goto(url,wait_until="networkidle")
+    profile={"schema_version":"2.0","revision":1,"updated_at":"2026-12-01T00:00:00Z","platforms":["Windows"],"products":[{"vendor":"Example vendor","product":"Example product"}],"technologies":["PowerShell"]}
+    p2.evaluate("(p)=>localStorage.setItem('peridotan-security-environment-v2',JSON.stringify(p))",profile)
+    expect(p1.locator("#shared-env-state")).to_have_attribute("data-mode","shared")
+    expect(p1.locator("#environment-products")).to_contain_text("Example product")
+    p1.locator("#environment-vendor-input").fill("Synthetic vendor")
+    p1.locator("#environment-product-input").fill("Synthetic product")
+    p1.locator("#environment-product-add").click()
+    expect(p2.locator("#env-product-count")).to_have_text("2")
+    expect(p1.locator("#environment-products")).to_contain_text("Synthetic product")
+    p1.locator("[data-remove-environment-product]").last.click()
+    expect(p2.locator("#env-product-count")).to_have_text("1")
+    p2.evaluate("localStorage.setItem('peridotan-security-environment-v2','{')")
+    expect(p1.locator("#shared-env-state")).to_have_attribute("data-mode","error")
+    expect(p1.locator("#environment-product-add")).to_be_disabled()
+    assert p1.evaluate("localStorage.getItem('peridotan-security-environment-v2')")=="{"
+    ctx.close()
+    print("PASS gated migration, shared editor, cross-tab updates and corrupt profile protection",flush=True)
     browser.close()
 print("PASS 36 viewport/font/theme configurations and 6 actor investigations")

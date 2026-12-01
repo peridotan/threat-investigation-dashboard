@@ -5,6 +5,10 @@ let investigation = loadInvestigation();
 let externalLaunchContext = null;
 const lookups = { actors: new Map(), techniques: new Map(), software: new Map(), campaigns: new Map() };
 const ENV_STORE = window.PeridotanEnvironment || null;
+const SHARED_STORE=window.PeridotanSharedEnvironment.createStore();
+// Activation is a separate deployment after VID reader verification.
+const SHARED_ACTIVATION_ENABLED=false;
+let sharedProfile=null, sharedError='', migrationPreview=null, sharedBusy=false;
 let environment = ENV_STORE ? ENV_STORE.load() : {schema_version:'1.0',updated_at:null,platforms:[],products:[],technologies:[]};
 
 const VIEWS = ['actors','techniques','software','campaigns'];
@@ -625,13 +629,106 @@ function platformInvestigationRelated(platform) {
   return {software,techniques,actors,campaigns};
 }
 
-function saveEnvironment(next) {
-  environment = ENV_STORE ? ENV_STORE.save(next) : next;
-  investigation.started=false; investigation.result=null; persistInvestigation();
-  renderEnvironmentEditor();
-  renderInvestigationWorkflow();
-  renderInvestigationResult();
-  renderExplorer();
+function redrawEnvironment(invalidate=true){
+  if(invalidate&&investigation.overlayKey!=='none'){investigation.started=false;investigation.result=null;persistInvestigation();}
+  renderEnvironmentEditor();renderInvestigationWorkflow();renderInvestigationResult();renderExplorer();
+}
+function readEnvironment(){
+  try{
+    sharedProfile=SHARED_STORE.load();sharedError='';
+    environment=sharedProfile||ENV_STORE.load();
+  }catch(e){
+    sharedProfile=null;sharedError=e.message;
+    environment=ENV_STORE.emptyProfile();
+  }
+}
+function refreshEnvironment(){
+  if(!state.data||sharedBusy)return;
+  const before=JSON.stringify([sharedProfile,sharedError,environment]);
+  readEnvironment();
+  if(before!==JSON.stringify([sharedProfile,sharedError,environment])){
+    migrationPreview=null;redrawEnvironment();
+  }
+}
+function reportEnvironmentError(e){
+  $('shared-env-message').textContent=e.message||String(e);
+  if(e.code==='STALE'||e.code==='ACTIVE')refreshEnvironment();
+}
+async function saveEnvironment(next) {
+  if(sharedBusy||sharedError)return;
+  sharedBusy=true;
+  try{
+    const current=SHARED_STORE.load();
+    if(sharedProfile){
+      if(!current||current.revision!==sharedProfile.revision)throw new window.PeridotanSharedEnvironment.ProfileError('STALE','設定が別タブで変更されました。再確認してください。');
+      sharedProfile=await SHARED_STORE.save(next,sharedProfile.revision);
+      environment=sharedProfile;
+    }else{
+      if(current)throw new window.PeridotanSharedEnvironment.ProfileError('STALE','共通Profileへ切り替わりました。再確認してください。');
+      environment=ENV_STORE.save(next);
+    }
+    migrationPreview=null;
+    $('shared-env-message').textContent='保存しました。';
+    redrawEnvironment();
+  }catch(e){reportEnvironmentError(e);}
+  finally{sharedBusy=false;refreshEnvironment();}
+}
+function rowLabel(r){return r.vendor+' / '+(r.product||'All products')}
+function showMigration(){
+  if(!SHARED_ACTIVATION_ENABLED||sharedBusy||sharedProfile||sharedError)return;
+  try{
+    migrationPreview=SHARED_STORE.preview();
+    const p=migrationPreview;
+    $('shared-env-preview').hidden=false;
+    $('shared-env-preview-tid').textContent=p.tid.products.map(rowLabel).join('\n')||'登録なし';
+    $('shared-env-preview-vid').textContent=p.vid.map(rowLabel).join('\n')||'登録なし';
+    $('shared-env-differences').textContent='TIDのみ '+p.tidOnly.length+'件 / VIDのみ '+p.vidOnly.length+'件 / Vendor全体と個別製品の重複 '+p.vendorWideOverlap.length+'件。Platform・TechnologyはTIDから保持します。';
+    $('shared-env-choice').value='';
+    $('shared-env-confirm').disabled=true;
+    $('shared-env-selected').textContent='';
+    $('shared-env-message').textContent='移行方法を選び、製品一覧と照合対象の変化を確認してください。';
+  }catch(e){reportEnvironmentError(e)}
+}
+function selectedMigrationProducts(){
+  const p=migrationPreview,choice=$('shared-env-choice').value;
+  return !p?null:choice==='tid'?p.tid.products:choice==='vid'?p.vid:choice==='union'?p.proposed:null;
+}
+function updateMigrationSelection(){
+  const rows=selectedMigrationProducts();
+  $('shared-env-confirm').disabled=!rows||sharedBusy;
+  $('shared-env-selected').textContent=rows?rows.map(rowLabel).join('\n')||'登録なし':'';
+}
+async function confirmMigration(){
+  if(!SHARED_ACTIVATION_ENABLED||!migrationPreview||!selectedMigrationProducts()||sharedBusy)return;
+  const choice=$('shared-env-choice').value;
+  if(!window.confirm('選択した製品一覧へ移行します。VIDの照合範囲が変わることがあります。移行前データは保持します。続行しますか？'))return;
+  sharedBusy=true;$('shared-env-confirm').disabled=true;
+  try{
+    sharedProfile=await SHARED_STORE.migrate(migrationPreview.snapshot,choice);
+    environment=sharedProfile;migrationPreview=null;
+    $('shared-env-message').textContent='共通Profileへの移行が完了しました。';
+    redrawEnvironment();
+  }catch(e){reportEnvironmentError(e)}
+  finally{sharedBusy=false;refreshEnvironment();updateMigrationSelection();}
+}
+function exportEnvironment(){
+  try{
+    const blob=new Blob([JSON.stringify(SHARED_STORE.exportRaw(),null,2)],{type:'application/json'});
+    const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download='environment-profile-local-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+  }catch(e){reportEnvironmentError(e)}
+}
+function renderSharedEnvironment(){
+  $('shared-env-state').textContent=sharedError?'共通Profileを読み込めません。旧データには戻しません。':sharedProfile?'共通Profile v2 · revision '+sharedProfile.revision:SHARED_ACTIVATION_ENABLED?'旧TID Profileを使用中 · 移行可能':'旧TID Profileを使用中 · 共通化の準備中';
+  $('shared-env-state').dataset.mode=sharedError?'error':sharedProfile?'shared':'legacy';
+  $('shared-env-start').hidden=!!sharedProfile||!!sharedError||!SHARED_ACTIVATION_ENABLED;
+  $('shared-env-preview').hidden=!migrationPreview||!!sharedProfile||!!sharedError;
+  $('environment-editor').querySelectorAll('input,button,select').forEach(e=>{if(!e.closest('#shared-env-panel'))e.disabled=!!sharedError;});
+}
+function openEnvironmentSettings(){
+  if(location.hash==='#my-environment'){
+    for(const id of ['environment-settings-disclosure','environment-profile-manager','environment-editor'])$(id).open=true;
+    $('my-environment').scrollIntoView();
+  }
 }
 
 function environmentPlatformOptions() {
@@ -643,7 +740,7 @@ function environmentPlatformOptions() {
 
 function environmentProductCatalog() {
   const rows=ENV_STORE?.productCatalog?.()||[];
-  const legacy=ENV_STORE?.readLegacyWatchlist?.()||[];
+  const legacy=sharedProfile||sharedError?[]:(ENV_STORE?.readLegacyWatchlist?.()||[]);
   const current=environment.products||[];
   const out=[];
   for(const row of [...rows,...legacy,...current]){
@@ -707,13 +804,14 @@ function renderEnvironmentEditor() {
   populateEnvironmentProductSuggestions();
   renderEnvironmentProductSuggestion();
   const legacy=$('environment-legacy');
-  const legacyRows=ENV_STORE?ENV_STORE.readLegacyWatchlist():[];
+  const legacyRows=sharedProfile||sharedError?[]:(ENV_STORE?ENV_STORE.readLegacyWatchlist():[]);
   const importable=legacyRows.filter(row=>!products.some(p=>normalize(p.vendor)===normalize(row.vendor)&&normalize(p.product)===normalize(row.product)));
   if(importable.length){
     const preview=importable.slice(0,4).map(row=>`${esc(row.vendor)}${row.product?` / ${esc(row.product)}`:''}`).join(' · ');
     legacy.hidden=false;
     legacy.innerHTML=`<div><strong>既存Vulnerability Watchlistを検出</strong><span>${importable.length}件を共通My EnvironmentのProductへ取り込めます。既知の表記は共通表記へ正規化します。</span>${preview?`<small>${preview}${importable.length>4?' · …':''}</small>`:''}<em>旧Watchlistは削除しません。</em></div><button type="button" id="environment-import-legacy">${importable.length}件を取り込む</button>`;
   } else {legacy.hidden=true;legacy.innerHTML='';}
+  renderSharedEnvironment();
 }
 
 function addEnvironmentProduct() {
@@ -2244,10 +2342,10 @@ function bindEvents() {
     if(envRemoveTechnology){const rows=[...(environment.technologies||[])];rows.splice(Number(envRemoveTechnology.dataset.removeEnvironmentTechnology),1);saveEnvironment({...environment,technologies:rows});return;}
 
     const envImport=e.target.closest('#environment-import-legacy');
-    if(envImport&&ENV_STORE){environment=ENV_STORE.importLegacy(environment);renderEnvironmentEditor();renderExplorer();return;}
+    if(envImport&&ENV_STORE&&!sharedProfile&&!sharedError){if(SHARED_STORE.load()){refreshEnvironment();return;}environment=ENV_STORE.importLegacy(environment);migrationPreview=null;redrawEnvironment();return;}
 
     const envClear=e.target.closest('#environment-clear');
-    if(envClear){saveEnvironment(ENV_STORE?ENV_STORE.emptyProfile():{schema_version:'1.0',updated_at:null,platforms:[],products:[],technologies:[]});return;}
+    if(envClear){if(window.confirm('Platform・Product・Technologyをすべて削除しますか？'))saveEnvironment(ENV_STORE.emptyProfile());return;}
     const clear = e.target.closest('#clear-context');
     if (clear) { clearContext(); return; }
 
@@ -2400,14 +2498,22 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
+  $('shared-env-start').addEventListener('click',showMigration);
+  $('shared-env-choice').addEventListener('change',updateMigrationSelection);
+  $('shared-env-confirm').addEventListener('click',confirmMigration);
+  $('shared-env-cancel').addEventListener('click',()=>{migrationPreview=null;$('shared-env-preview').hidden=true;});
+  $('shared-env-export').addEventListener('click',exportEnvironment);
+  SHARED_STORE.subscribe(refreshEnvironment);
+  window.addEventListener('hashchange',openEnvironmentSettings);
   try {
     const res = await fetch(DATA_URL,{cache:'no-store'});
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
     buildLookups(state.data);
-    environment = ENV_STORE ? ENV_STORE.load() : environment;
+    readEnvironment();
     applyLaunchParams();
     renderMeta(); renderKpis(); renderPanels(); populateFilters(); syncControls(); renderEnvironmentEditor(); renderInvestigationWorkflow(); renderInvestigationResult(); renderExplorer();
+    openEnvironmentSettings();
     if(state.focusId){window.setTimeout(()=>document.querySelector(`[data-entity-id="${CSS.escape(state.focusId)}"]`)?.scrollIntoView({behavior:'smooth',block:'start'}),120);}
   } catch (err) {
     $('load-status').textContent = 'データ読み込みエラー';

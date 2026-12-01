@@ -484,3 +484,5 @@ body.suite-ui.dark {
 
 /* Keep placeholder examples readable in dark mode. */
 .suite-ui.dark input::placeholder,.suite-ui.dark textarea::placeholder{color:var(--suite-muted);opacity:1}
+
+.suite-ui .shared-env-panel{border:1px solid var(--suite-line);border-radius:10px;padding:12px;background:var(--suite-card);overflow-wrap:anywhere;margin:8px 0;color:var(--suite-ink)}.suite-ui .shared-env-panel p{margin:6px 0;color:var(--suite-muted)}.suite-ui .shared-env-panel button,.suite-ui .shared-env-panel select{background:var(--suite-card);border:1px solid var(--suite-line);border-radius:6px;padding:6px;color:var(--suite-ink);margin:3px}.suite-ui .shared-env-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.suite-ui .shared-env-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--suite-bg);padding:8px;color:var(--suite-ink)}.suite-ui .shared-env-panel [hidden]{display:none!important}@media(max-width:760px){.suite-ui .shared-env-columns{grid-template-columns:1fr}}
