@@ -469,3 +469,15 @@ body.suite-ui.dark {
 .suite-ui.dark .suite-topbar-links a[aria-current=page]{background:#17365d;color:#fff}
 @media(max-width:1050px){.suite-ui .site-header{flex-wrap:wrap}.suite-ui .site-header .header-actions{width:100%}.suite-ui .header-reference-label{text-align:left}.suite-ui .suite-topbar-utilities{justify-content:flex-end}}
 @media(max-width:760px){.suite-ui .site-header,.suite-ui main,.suite-ui .suite-footer-inner{width:calc(100% - 20px)}.suite-ui .site-header h1{font-size:calc(21px * var(--suite-font-scale))}.suite-ui .site-header{padding-top:10px}.suite-ui .investigation-setup-grid{grid-template-columns:minmax(0,1fr)}.suite-ui .suite-topbar-utilities{justify-content:flex-start}.suite-ui .panel-heading{flex-wrap:wrap}.suite-ui .status-row{gap:5px}.suite-ui .help-hub>summary{flex-wrap:wrap}}
+
+/* Keep primary search above fold; help remains accessible from the header. */
+.suite-ui .site-header{padding-block:8px 5px}
+.suite-ui .source-links{gap:5px;justify-content:flex-end}
+.suite-ui .source-links #open-usage-manual{background:var(--suite-soft);color:var(--suite-link)}
+.suite-ui .header-reference-block{gap:3px}
+.suite-ui .investigation-workflow .investigation-heading{margin-bottom:5px}
+.suite-ui .investigation-workflow .step-heading{margin-bottom:6px}
+.suite-ui .investigation-workflow .investigation-query-row{margin-top:4px}
+.suite-ui .help-hub{scroll-margin-top:10px}
+@media(min-width:1051px){.suite-ui .site-header{flex-direction:row;flex-wrap:nowrap}.suite-ui .hero-copy{flex:1 1 auto}.suite-ui .header-actions{flex:0 0 auto}.suite-ui .suite-topbar-inner{gap:8px}.suite-ui .suite-topbar-tools{gap:4px}.suite-ui .suite-topbar-tools a,.suite-ui .suite-topbar-tools button{padding-inline:6px}}
+@media(max-width:1050px){.suite-ui .source-links{justify-content:flex-start}}

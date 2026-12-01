@@ -31,7 +31,9 @@ with sync_playwright() as p:
                         rect=loc.bounding_box()
                         assert rect and rect["x"]>=-1 and rect["x"]+rect["width"]<=w+1,(theme,size,w,sel,rect)
                 if size=="standard" and w>=1280:
-                    assert page.locator("#investigation-query").bounding_box()["y"]<h/2,(theme,w,"search too low")
+                    y=page.locator("#investigation-query").bounding_box()["y"]
+                    print("Search position",theme,w,h,y,flush=True)
+                    assert y<h/2,(theme,w,"search too low",y)
                 if size=="standard" and w in (1366,390):
                     page.screenshot(path=str(out/f"{theme}-{w}.png"))
                 print("PASS UI",theme,size,w,h,flush=True)
@@ -52,6 +54,8 @@ with sync_playwright() as p:
             page.close()
     page=browser.new_page(viewport={"width":1366,"height":768})
     page.goto(url,wait_until="networkidle")
+    page.locator("#open-usage-manual").click()
+    assert page.locator("#usage-manual").evaluate("e=>e.open")
     page.locator("button[data-font-size=xlarge]").click()
     page.locator("#theme").click()
     page.reload(wait_until="networkidle")
