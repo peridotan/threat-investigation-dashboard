@@ -1,0 +1,98 @@
+/* SIS Design System v1.0 proposal. Layer after existing suite-ui.css.
+   Existing severity/triage colors and logic remain owned by each app. */
+body.suite-ui.sis-review {
+ --sis-space-1:4px;--sis-space-2:8px;--sis-space-3:12px;--sis-space-4:16px;--sis-space-5:24px;--sis-space-6:32px;
+ --suite-max-width:1500px;--suite-radius:10px;--suite-gap:12px;
+ --sis-font:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Noto Sans JP",sans-serif;
+ --sis-focus:#245b89; --sis-border-control:#78899b;
+
+}
+body.suite-ui.sis-review.dark{--sis-focus:#a8d1f5;--sis-border-control:#91a1b3}
+.sis-review :is(.suite-topbar-inner,.sil-suite-bar__inner.md-grid){width:min(var(--suite-max-width),calc(100% - 40px));max-width:none;margin-inline:auto;gap:8px}
+.sis-review :is(.suite-topbar-links,.sil-suite-bar__links) a {min-height:40px;box-sizing:border-box}
+.sis-review :is(.suite-topbar-links,.sil-suite-bar__links) strong{font-size:calc(13px * var(--suite-font-scale,1))}
+.sis-review :is(.suite-topbar-links,.sil-suite-bar__links) small{font-size:calc(11px * var(--suite-font-scale,1))}
+.sis-review :is(.suite-topbar-tools,.suite-topbar-utilities) :is(button,a){min-height:32px}
+.sis-review :is(button,input,select,a,summary):focus-visible{outline:3px solid var(--sis-focus);outline-offset:2px}
+.sis-review :is(input:not([type=checkbox]):not([type=radio]),select){border-color:var(--sis-border-control)}
+.sis-review:not(.sis-vid):not(.sis-tid) :is(.site-header h1,.intro h1){font-size:calc(26px * var(--suite-font-scale,1));line-height:1.25}
+.sis-review:not(.sis-vid):not(.sis-tid) :is(.site-header .subtitle,.intro p){font-size:calc(14px * var(--suite-font-scale,1));line-height:1.5}
+.sis-review :is(.panel,.summary-card,.sil-card){border-radius:var(--suite-radius)}
+.sis-review .sis-jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px 12px}
+.sis-review .sis-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border:1px solid var(--sis-border-control);border-radius:6px;background:var(--suite-card);color:var(--suite-link);font-weight:650;text-decoration:none}
+.sis-review .sis-jump a:hover{text-decoration:underline;background:var(--suite-soft)}
+.sis-review .sis-jump a:focus-visible{outline:3px solid var(--sis-focus)}
+.sis-review .sis-jump a:first-child{color:#fff;background:#17365d;border-color:#17365d}
+/* SIP: keep the 6 articles, month/quarter, two summary panels and source notes.
+   Do not truncate title or description for a 1-screen target. */
+.sis-sip .article :is(.article-title,p){display:block;overflow:visible;-webkit-line-clamp:unset}
+.sis-sip .article-title{font-size:calc(15px * var(--suite-font-scale,1));line-height:1.4}
+.sis-sip .article p{font-size:calc(13px * var(--suite-font-scale,1));line-height:1.45}
+.sis-sip .article .meta,.sis-sip .source,.sis-sip .review .meta{font-size:calc(12px * var(--suite-font-scale,1))}
+.sis-sip .note,.sis-sip .data-state{font-size:calc(12px * var(--suite-font-scale,1))}
+.sis-sip .lookup :is(input,select,button){min-height:36px}
+/* SIL: only the selected category-list template, never global article/detail typography. */
+.sis-sil .md-content__inner{margin-top:12px!important;padding-top:0}
+.sis-sil .md-main__inner{margin-top:0}
+.sis-sil .md-typeset h1{font-size:calc(26px * var(--suite-font-scale,1));line-height:1.25;margin:0 0 12px}
+.sis-sil .md-typeset h2{font-size:calc(20px * var(--suite-font-scale,1));line-height:1.35;margin:16px 0 8px}
+.sis-sil .md-typeset .sil-category-intro{padding:12px 16px;margin:8px 0 12px}
+.sis-sil .md-typeset .sil-category-intro p{font-size:calc(15px * var(--suite-font-scale,1));margin:0;line-height:1.55}
+.sis-sil .md-typeset .sil-cards{gap:12px;margin:8px 0 24px}
+.sis-sil .md-typeset .sil-card{padding:12px 14px;background:var(--suite-card)}
+.sis-sil .md-typeset .sil-card-title{font-size:calc(16px * var(--suite-font-scale,1));line-height:1.4;overflow-wrap:anywhere}
+.sis-sil .md-typeset .sil-card-meta{font-size:calc(13px * var(--suite-font-scale,1));margin:5px 0;line-height:1.45}
+.sis-sil .md-typeset .sil-card p{font-size:calc(14px * var(--suite-font-scale,1));line-height:1.55;margin:5px 0 0;overflow-wrap:anywhere}
+/* VID: only add navigation to existing sections; no change to KPI definitions,
+   tiers, filter results, order, or SSVC cards. */
+/* Preserve original dashboard KPI density. */
+.sis-vid .section-intro{gap:8px}
+.sis-vid .sis-jump{margin:8px 0}
+/* TID: preserve steps, context disclosure and investigation result. */
+.sis-tid .investigation-step{padding:12px}
+.sis-tid .investigation-workflow .investigation-setup-grid{align-items:start}
+.sis-tid .investigation-setup-grid .context-step{align-self:stretch}
+
+
+.sis-tid .investigation-result-panel{scroll-margin-top:12px}
+@media(max-width:760px){
+ .sis-review :is(.suite-topbar-inner,.sil-suite-bar__inner.md-grid){width:calc(100% - 20px)}
+ .sis-review :is(.suite-topbar-links,.sil-suite-bar__links) a{min-height:44px}
+ .sis-review :is(.suite-topbar-tools,.suite-topbar-utilities) :is(button,a){min-height:32px}
+ .sis-review .sis-jump a{min-height:44px}
+ .sis-review:not(.sis-vid):not(.sis-tid) :is(.site-header h1,.intro h1){font-size:calc(24px * var(--suite-font-scale,1))}
+ .sis-sil .md-typeset .sil-cards-2{grid-template-columns:minmax(0,1fr)}
+ .sis-sip .lookup :is(input,select,button){min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.sis-review *{scroll-behavior:auto!important;transition-duration:0s!important}}
+.sis-vid .header-reference-label .sis-direct{background:#17365d;color:#fff;border-color:#17365d;min-height:24px;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;font-size:11px;letter-spacing:normal;text-decoration:none}
+.sis-vid .header-reference-label .sis-direct:hover{text-decoration:underline}
+/* Existing VID N/A gray was 4.07:1 on #eef1f5. Strengthen foreground only. */
+body.sis-vid:not(.dark){--vid-fg-69768a:#536578}
+
+/* QA delta: keep compact analytics layouts and the existing mobile first-view priorities.
+   40px suite navigation, 32px secondary utilities; do not force title wraps. */
+@media(max-width:760px){
+ .sis-vid .source-links a{padding-inline:5px}
+ .sis-vid .header-reference-label .sis-direct{min-height:24px}
+ .sis-sip .article-title{font-size:calc(14px * var(--suite-font-scale,1))}
+ .sis-sip .article p{font-size:calc(12px * var(--suite-font-scale,1))}
+ .sis-sip .article .meta{font-size:calc(11px * var(--suite-font-scale,1))}
+ .sis-tid .investigation-query-row input{min-height:40px}
+ .sis-tid .investigation-launch-actions button{min-height:40px}
+}
+
+.sis-vid .header-reference-label{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+@media(max-width:760px){
+ .sis-vid .header-reference-label{width:100%;justify-content:space-between}
+ .sis-review :is(.suite-topbar-links,.sil-suite-bar__links) a{min-height:40px}
+}
+
+/* Phase 3 targeted QA fixes: no desktop/mobile relayout.
+   Dark category title uses the existing accessible suite link token. */
+body.sis-sil.dark .md-typeset .sil-card-title{color:var(--suite-link)}
+/* Existing VID overview threshold at 1280x720: recover 8px of measured vertical spacing. */
+@media(min-width:1101px) and (max-width:1365px){
+ body.sis-vid.mode-combined #scope-context{margin-bottom:3px}
+ .sis-vid #combined-view .section-intro{margin-block:0 2px}
+}
