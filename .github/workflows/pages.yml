@@ -43,6 +43,8 @@ jobs:
           rm -rf _site
           mkdir -p _site/data
           cp index.html legal.html app.js environment.js shared-environment-v2.js style.css font-size.css font-size.js suite-utilities.css suite-utilities.js suite-ui.css suite-theme.js .nojekyll _site/
+          mkdir -p _site/sis-design
+          cp sis-design/suite-ui-overlay-v1.0.0-rc2.css _site/sis-design/
           cp data/dashboard.json _site/data/
           cp LICENSE COPYRIGHT.md THIRD_PARTY_NOTICES.md DISCLAIMER.md README.md MY_ENVIRONMENT_SCHEMA.md _site/
           cp data/README.md _site/data/README.md
